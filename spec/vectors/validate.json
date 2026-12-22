@@ -1,0 +1,486 @@
+{
+  "name": "validate",
+  "description": "Invalid pages (spec 12).",
+  "cases": [
+    {
+      "name": "valid board",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "expect": null
+    },
+    {
+      "name": "duplicate block",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ]
+      },
+      "expect": "duplicate_id"
+    },
+    {
+      "name": "markup reuses block id",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "A",
+            "kind": "halyard.section@1",
+            "label": "x",
+            "start": "A",
+            "end": "A"
+          }
+        ]
+      },
+      "expect": "duplicate_id"
+    },
+    {
+      "name": "duplicate action",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "actions": [
+          {
+            "id": "x",
+            "kind": "submit",
+            "label": "x",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "x",
+            "kind": "submit",
+            "label": "y",
+            "scope": {
+              "level": "page"
+            }
+          }
+        ]
+      },
+      "expect": "duplicate_id"
+    },
+    {
+      "name": "unknown start",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "label": "L",
+            "start": "Z",
+            "end": "Z"
+          }
+        ]
+      },
+      "expect": "unknown_block"
+    },
+    {
+      "name": "unknown at",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "label": "L",
+            "at": "Z"
+          }
+        ]
+      },
+      "expect": "unknown_block"
+    },
+    {
+      "name": "unknown parent",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "label": "L",
+            "parent": "nope",
+            "start": "A",
+            "end": "A"
+          }
+        ]
+      },
+      "expect": "unknown_parent"
+    },
+    {
+      "name": "parent cycle",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "parent": "y"
+          },
+          {
+            "id": "y",
+            "kind": "halyard.section@1",
+            "label": "Y",
+            "parent": "x"
+          }
+        ]
+      },
+      "expect": "parent_cycle"
+    },
+    {
+      "name": "half range",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "start": "A"
+          }
+        ]
+      },
+      "expect": "half_range"
+    },
+    {
+      "name": "reversed range",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "label": "L",
+            "start": "B",
+            "end": "A"
+          }
+        ]
+      },
+      "expect": "reversed_range"
+    },
+    {
+      "name": "child outside parent",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          }
+        ],
+        "markup": [
+          {
+            "id": "p",
+            "kind": "halyard.section@1",
+            "label": "P",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "c",
+            "kind": "halyard.section@1",
+            "label": "C",
+            "parent": "p",
+            "start": "B",
+            "end": "B"
+          }
+        ]
+      },
+      "expect": "outside_parent"
+    },
+    {
+      "name": "at outside parent",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          }
+        ],
+        "markup": [
+          {
+            "id": "p",
+            "kind": "halyard.section@1",
+            "label": "P",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "c",
+            "kind": "halyard.section@1",
+            "label": "C",
+            "parent": "p",
+            "at": "B"
+          }
+        ]
+      },
+      "expect": "outside_parent"
+    },
+    {
+      "name": "overlapping siblings",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "C"
+          }
+        ],
+        "markup": [
+          {
+            "id": "x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "y",
+            "kind": "halyard.section@1",
+            "label": "Y",
+            "start": "B",
+            "end": "C"
+          }
+        ]
+      },
+      "expect": "overlap"
+    },
+    {
+      "name": "at on range",
+      "op": "validate",
+      "page": {
+        "halyard": "2.0",
+        "path": "/bad",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          }
+        ],
+        "markup": [
+          {
+            "id": "l",
+            "kind": "halyard.section@1",
+            "label": "L",
+            "start": "A",
+            "end": "A",
+            "at": "B"
+          }
+        ]
+      },
+      "expect": "at_on_range"
+    }
+  ]
+}

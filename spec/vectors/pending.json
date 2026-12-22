@@ -1,0 +1,4211 @@
+{
+  "name": "pending",
+  "description": "Optimistic changes from submits and pending lists (spec 6.7, 7.3).",
+  "cases": [
+    {
+      "name": "move",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "move",
+        "subject": "B",
+        "target": "lane:done"
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "B",
+            "end": "B"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "field set",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "prio",
+        "subject": "A",
+        "field": "priority",
+        "values": {
+          "value": "low"
+        }
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "block set changes every named field",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "edit",
+        "subject": "A",
+        "values": {
+          "priority": "low",
+          "effort": 3,
+          "flag": true,
+          "missing": "x"
+        }
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "3"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "true"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown kind is not optimistic",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "span",
+        "subject": "A",
+        "values": {
+          "start": "2026-12-01"
+        }
+      },
+      "expect": null
+    },
+    {
+      "name": "no kind is not optimistic",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "plain",
+        "subject": "A"
+      },
+      "expect": null
+    },
+    {
+      "name": "optimistic on another action kind is ignored",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "look",
+        "subject": "A",
+        "values": {
+          "priority": "low"
+        }
+      },
+      "expect": null
+    },
+    {
+      "name": "unknown target is not optimistic",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "move",
+        "subject": "A",
+        "target": "lane:nope"
+      },
+      "expect": null
+    },
+    {
+      "name": "unknown action is not optimistic",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "nope",
+        "subject": "A"
+      },
+      "expect": null
+    },
+    {
+      "name": "pending changes apply in order",
+      "op": "display",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "pending": [
+        {
+          "path": "/board",
+          "position": "p1",
+          "action": "move",
+          "subject": "B",
+          "target": "lane:done"
+        },
+        {
+          "path": "/board",
+          "position": "p1",
+          "action": "move",
+          "subject": "A",
+          "target": "lane:done"
+        }
+      ],
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "at": "C"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "B",
+            "end": "A"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "a change that no longer applies is skipped",
+      "op": "display",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "pending": [
+        {
+          "path": "/board",
+          "position": "p1",
+          "action": "edit",
+          "subject": "Z",
+          "values": {
+            "priority": "x"
+          }
+        },
+        {
+          "path": "/board",
+          "position": "p1",
+          "action": "move",
+          "subject": "B",
+          "target": "lane:done"
+        }
+      ],
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "B",
+            "end": "B"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "no pending changes",
+      "op": "display",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "pending": [],
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move"
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "set"
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "optimistic": "span"
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/look",
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "set uses the manifest's field lists",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "demo.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            }
+          }
+        }
+      ],
+      "submit": {
+        "path": "/demo",
+        "position": "p1",
+        "action": "prio",
+        "subject": "K",
+        "field": "priority",
+        "values": {
+          "value": "low"
+        }
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "demo.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "set on a type the client does not know waits",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "demo.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            }
+          }
+        }
+      ],
+      "submit": {
+        "path": "/demo",
+        "position": "p1",
+        "action": "prio",
+        "subject": "M",
+        "field": "priority",
+        "values": {
+          "value": "low"
+        }
+      },
+      "expect": null
+    },
+    {
+      "name": "set on a vocabulary type without its manifest waits",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "x.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      },
+      "manifests": [],
+      "submit": {
+        "path": "/demo",
+        "position": "p1",
+        "action": "prio",
+        "subject": "K",
+        "field": "priority",
+        "values": {
+          "value": "low"
+        }
+      },
+      "expect": null
+    },
+    {
+      "name": "set on a baseline type",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "x.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      },
+      "manifests": [],
+      "submit": {
+        "path": "/demo",
+        "position": "p1",
+        "action": "prio",
+        "subject": "E",
+        "field": "priority",
+        "values": {
+          "value": "low"
+        }
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/demo",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "K",
+            "type": "x.card@1",
+            "label": "Kay",
+            "class": "c",
+            "props": {
+              "owner": "ann",
+              "facts": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ],
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "M",
+            "type": "x.mystery@1",
+            "label": "Em",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            }
+          },
+          {
+            "id": "E",
+            "type": "halyard.entry@1",
+            "label": "Ee",
+            "class": "c",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                }
+              ]
+            }
+          }
+        ],
+        "actions": [
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "submit": true,
+            "optimistic": "set"
+          }
+        ],
+        "classes": {
+          "c": {
+            "edit": [
+              "priority"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk drop moves each subject in order",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "priority": "p1",
+              "status": "s1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "target": {
+                "kind": "halyard.section@1"
+              },
+              "gesture": "drop"
+            },
+            "optimistic": "move",
+            "many": true,
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "span",
+            "submit": true
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "to": "/look"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "move",
+        "subjects": [
+          "C",
+          "A"
+        ],
+        "target": "lane:done"
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          },
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "priority": "p1",
+              "status": "s1"
+            }
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "at": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "C",
+            "end": "A"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "target": {
+                "kind": "halyard.section@1"
+              },
+              "gesture": "drop"
+            },
+            "optimistic": "move",
+            "many": true,
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "span",
+            "submit": true
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "to": "/look"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "subjects on a drop without many",
+      "op": "optimistic",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                },
+                {
+                  "field": "effort",
+                  "label": "Effort",
+                  "value": "1"
+                },
+                {
+                  "field": "flag",
+                  "label": "Flag",
+                  "value": "false"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "priority": "p1",
+              "status": "s1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "target": {
+                "kind": "halyard.section@1"
+              },
+              "gesture": "drop"
+            },
+            "optimistic": "move",
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "edit",
+            "kind": "submit",
+            "label": "Edit",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "submit": true
+          },
+          {
+            "id": "span",
+            "kind": "submit",
+            "label": "Span",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "span",
+            "submit": true
+          },
+          {
+            "id": "plain",
+            "kind": "submit",
+            "label": "Plain",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "look",
+            "kind": "open",
+            "label": "Look",
+            "scope": {
+              "level": "block"
+            },
+            "optimistic": "set",
+            "to": "/look"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "edit",
+              "span",
+              "plain"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "*"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "submit": {
+        "path": "/board",
+        "position": "p1",
+        "action": "move",
+        "subjects": [
+          "C",
+          "A"
+        ],
+        "target": "lane:done"
+      },
+      "expect": null
+    }
+  ]
+}

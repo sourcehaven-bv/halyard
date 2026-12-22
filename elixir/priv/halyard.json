@@ -1,0 +1,280 @@
+{
+  "halyardManifest": 1,
+  "vocabulary": "halyard",
+  "doc": "The baseline vocabulary. Every client renders it.",
+  "structs": {
+    "choice": {
+      "doc": "One option of a choice input.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The text shown."
+        },
+        "value": {
+          "type": "string",
+          "role": "core",
+          "doc": "The value sent."
+        }
+      }
+    },
+    "create": {
+      "doc": "A page that creates a new item for a relation input.",
+      "members": {
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The text of the control."
+        },
+        "to": {
+          "type": "string",
+          "role": "core",
+          "doc": "The path of the create page, without q."
+        }
+      }
+    },
+    "fact": {
+      "doc": "One short fact about a page, shown with its title (core 2.2, 17).",
+      "members": {
+        "action": {
+          "type": "string",
+          "default": "",
+          "doc": "The id of a page action of scope level page that the fact runs. Empty: none."
+        },
+        "currency": {
+          "type": "string",
+          "default": "",
+          "doc": "For kind money: the currency code, three letters A to Z, such as EUR."
+        },
+        "kind": {
+          "type": "enum",
+          "default": "",
+          "values": [
+            "",
+            "date",
+            "instant",
+            "number",
+            "money"
+          ],
+          "doc": "What raw holds. Empty: no raw value."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The fact's name."
+        },
+        "raw": {
+          "type": "string",
+          "default": "",
+          "doc": "The value in the fixed form for its kind (core 17)."
+        },
+        "tone": {
+          "type": "enum",
+          "default": "neutral",
+          "values": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ],
+          "doc": "The state the value is in, for emphasis (core 17)."
+        },
+        "value": {
+          "type": "string",
+          "role": "core",
+          "doc": "The value for display. Not empty: it states the fact on its own."
+        }
+      }
+    },
+    "field": {
+      "doc": "One labelled value of an entry.",
+      "members": {
+        "currency": {
+          "type": "string",
+          "default": "",
+          "doc": "For kind money: the currency code, three letters A to Z, such as EUR."
+        },
+        "field": {
+          "type": "string",
+          "default": "",
+          "doc": "The field's key for field actions. Empty: the field cannot be edited."
+        },
+        "kind": {
+          "type": "enum",
+          "default": "",
+          "values": [
+            "",
+            "date",
+            "instant",
+            "number",
+            "money"
+          ],
+          "doc": "What raw holds. Empty: no raw value."
+        },
+        "label": {
+          "type": "string",
+          "role": "core",
+          "doc": "The field's name for display."
+        },
+        "raw": {
+          "type": "string",
+          "default": "",
+          "doc": "The value in the fixed form for its kind (core 17)."
+        },
+        "value": {
+          "type": "string",
+          "default": "",
+          "doc": "The value for display."
+        }
+      }
+    },
+    "suggest": {
+      "doc": "A list of text to insert in a Markdown input after a trigger character.",
+      "members": {
+        "source": {
+          "type": "string",
+          "role": "core",
+          "doc": "The path of the page that lists the choices; each block's props hold insert."
+        },
+        "trigger": {
+          "type": "string",
+          "role": "core",
+          "doc": "One ASCII punctuation character, such as @."
+        }
+      }
+    }
+  },
+  "blocks": {
+    "entry@1": {
+      "doc": "A plain item: its label, optional text and fields.",
+      "props": {
+        "fields": {
+          "type": "list<field>",
+          "default": [],
+          "doc": "Labelled values, in display order."
+        },
+        "text": {
+          "type": "string",
+          "default": "",
+          "doc": "Plain text shown under the label."
+        }
+      }
+    },
+    "input@1": {
+      "doc": "A form input (core 6.5). Its label is the block label.",
+      "props": {
+        "choices": {
+          "type": "list<choice>",
+          "default": [],
+          "doc": "For choice and multichoice: the options."
+        },
+        "create": {
+          "type": "list<create>",
+          "default": [],
+          "doc": "For relation: pages that create a new item, one control each."
+        },
+        "format": {
+          "type": "string",
+          "default": "",
+          "doc": "For longtext: the kind of text, such as markdown."
+        },
+        "help": {
+          "type": "string",
+          "default": "",
+          "doc": "One line of help shown with the input."
+        },
+        "input": {
+          "type": "string",
+          "default": "text",
+          "doc": "The input type: text, longtext, choice, multichoice, date, number, boolean, relation or file. Unknown: text."
+        },
+        "max": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: the largest value, in number form. Empty: none."
+        },
+        "maxLength": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The most characters. 0: no limit."
+        },
+        "min": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: the smallest value, in number form. Empty: none."
+        },
+        "minLength": {
+          "type": "integer",
+          "default": 0,
+          "doc": "The fewest characters. 0: no limit."
+        },
+        "name": {
+          "type": "string",
+          "role": "core",
+          "doc": "The key of the value in the submit."
+        },
+        "pattern": {
+          "type": "string",
+          "default": "",
+          "doc": "An I-Regexp the whole value matches. Empty: none."
+        },
+        "placeholder": {
+          "type": "string",
+          "default": "",
+          "doc": "One line of example text shown inside the empty input. Never sent."
+        },
+        "readonly": {
+          "type": "boolean",
+          "default": false,
+          "doc": "Shown, not editable. Its value is still sent."
+        },
+        "required": {
+          "type": "boolean",
+          "default": false,
+          "doc": "The form is not sent while this input has no value."
+        },
+        "source": {
+          "type": "string",
+          "default": "",
+          "doc": "For relation: the path of the page that lists the choices."
+        },
+        "step": {
+          "type": "string",
+          "default": "",
+          "doc": "For number: the step, in number form, greater than 0. Empty: none."
+        },
+        "suggest": {
+          "type": "list<suggest>",
+          "default": [],
+          "doc": "For longtext with format markdown: lists of text to insert after a trigger."
+        },
+        "value": {
+          "type": "string",
+          "default": "",
+          "doc": "The initial value. For boolean, \"true\" is checked. Not used by multichoice."
+        },
+        "values": {
+          "type": "list<string>",
+          "default": [],
+          "doc": "For multichoice: the initial values."
+        }
+      }
+    }
+  },
+  "markup": {
+    "form@1": {
+      "doc": "A form: its range holds input blocks and other blocks (core 6.5). An action names it with form."
+    },
+    "section@1": {
+      "doc": "A heading over a range of blocks."
+    }
+  },
+  "links": {
+    "related@1": {
+      "doc": "The two blocks are related."
+    }
+  }
+}

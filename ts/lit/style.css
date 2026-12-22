@@ -1,0 +1,1573 @@
+/* Default style for <halyard-app>. Optional: every rule is scoped to
+   halyard-app and the hy- classes, and the colours come from the custom
+   properties below, so an app can restyle it. */
+
+halyard-app {
+  --hy-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --hy-bg: #ffffff;
+  --hy-surface: #f6f7f9;
+  --hy-text: #1b1f24;
+  --hy-muted: #5d6570;
+  --hy-border: #d9dde3;
+  --hy-accent: #2a62c9;
+  --hy-accent-soft: #e4ecfb;
+  --hy-danger: #b42318;
+  --hy-danger-soft: #fdecea;
+  --hy-warning: #8a5a00;
+  --hy-warning-soft: #fff6e0;
+  --hy-success: #1d7a3e;
+  --hy-success-soft: #e3f4e8;
+  --hy-radius: 8px;
+  --hy-sidebar: 15rem;
+  --hy-trailing: 22rem;
+  --hy-overlay: 22rem;
+
+  display: block;
+  font-family: var(--hy-font);
+  color: var(--hy-text);
+  background: var(--hy-bg);
+  line-height: 1.45;
+}
+
+@media (prefers-color-scheme: dark) {
+  halyard-app {
+    --hy-bg: #15181c;
+    --hy-surface: #1e2227;
+    --hy-text: #e7eaee;
+    --hy-muted: #9aa3ad;
+    --hy-border: #333a42;
+    --hy-accent: #7aa7ff;
+    --hy-accent-soft: #23314a;
+    --hy-danger: #ff8a80;
+    --hy-danger-soft: #3a2020;
+    --hy-warning: #ffcc66;
+    --hy-warning-soft: #3a3020;
+    --hy-success: #7ad79a;
+    --hy-success-soft: #1d3326;
+  }
+}
+
+halyard-app bdi {
+  unicode-bidi: isolate;
+}
+
+halyard-app button,
+halyard-app summary,
+halyard-app input,
+halyard-app select,
+halyard-app textarea {
+  font: inherit;
+  color: inherit;
+}
+
+halyard-app button {
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  background: var(--hy-surface);
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+
+halyard-app button.hy-main {
+  background: var(--hy-accent);
+  border-color: var(--hy-accent);
+  color: var(--hy-bg);
+}
+
+halyard-app button.hy-danger {
+  border-color: var(--hy-danger);
+  color: var(--hy-danger);
+}
+
+.hy-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+halyard-app .hy-header-actions kbd {
+  margin-left: 0.35rem;
+  opacity: 0.7;
+  font-size: 0.75em;
+}
+
+halyard-app :focus-visible {
+  outline: 2px solid var(--hy-accent);
+  outline-offset: 2px;
+}
+
+.hy-app {
+  display: grid;
+  grid-template-columns: var(--hy-sidebar) 1fr;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.hy-app.hy-has-trailing {
+  grid-template-columns: var(--hy-sidebar) 1fr var(--hy-trailing);
+}
+
+.hy-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  background: var(--hy-surface);
+  border-right: 1px solid var(--hy-border);
+  padding: 1rem 0.75rem;
+}
+
+.hy-shell-title {
+  font-weight: 650;
+  font-size: 1.1rem;
+  margin: 0 0.5rem 1rem;
+}
+
+/* The head of the sidebar: the app's name, or what the menu page's lens draws there, then the hide button. */
+.hy-sidebar-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.hy-sidebar-head > .hy-shell-title {
+  flex: 1;
+  min-width: 0;
+}
+
+/* When the menu page's lens draws the head (Host.menuHead), the hide button sits on its row, at the end. */
+.hy-sidebar,
+.hy-menu-view {
+  position: relative;
+}
+
+.hy-head-over {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.5rem;
+  z-index: 1;
+  margin: 0;
+}
+
+.hy-menu-page-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2rem;
+  margin: 0 0.25rem 0.75rem;
+  padding-right: 2.25rem;
+  min-width: 0;
+}
+
+.hy-sidebar-show[data-hy-problem]::after {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  right: 0.2rem;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--hy-danger);
+}
+
+.hy-sidebar-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  display: block;
+}
+
+/* A hidden sidebar takes no column; the show button sits at the start of the main area. */
+.hy-sidebar[hidden],
+.hy-sidebar-resize[hidden] {
+  display: none !important;
+}
+
+.hy-app.hy-sidebar-hidden {
+  --hy-sidebar: auto;
+}
+
+.hy-sidebar-show {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  margin: 0.75rem 0 0 0.5rem;
+}
+
+/* The menu page (core 10.6): drawn like a leading region page, its current entry marked. */
+halyard-app .hy-menu-page .hy-row[aria-current="page"] {
+  background: var(--hy-accent-soft);
+  color: var(--hy-accent);
+  font-weight: 600;
+}
+
+.hy-main-area {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.hy-screen {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+/*
+ * A menu page whose lens asks for the top bar (spec 10.6): the bar spans the
+ * window and stays on view; leading regions, the main area and trailing
+ * regions go under it. The app measures the bar into --hy-appbar-height.
+ */
+.hy-app.hy-menu-top {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+.hy-app.hy-menu-top.hy-has-trailing {
+  grid-template-columns: auto 1fr var(--hy-trailing);
+}
+
+.hy-appbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.5rem 1rem;
+  background: var(--hy-surface);
+  border-bottom: 1px solid var(--hy-border);
+}
+
+.hy-appbar > .hy-shell-title {
+  flex: none;
+  margin: 0;
+}
+
+/* The menu takes the room left between the name and the app's own controls, which never shrink. */
+.hy-appbar > .hy-menu-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hy-appbar .hy-menu-page-head {
+  margin: 0;
+  padding-right: 0;
+  min-height: 0;
+}
+
+.hy-appbar-end {
+  flex: none;
+  margin-left: auto;
+}
+
+.hy-menu-top > .hy-regions-leading {
+  grid-column: 1;
+  grid-row: 2;
+  width: var(--hy-sidebar);
+  background: var(--hy-surface);
+  border-right: 1px solid var(--hy-border);
+  padding: 1rem 0.75rem;
+}
+
+.hy-menu-top > .hy-main-area,
+.hy-menu-top > .hy-regions-trailing,
+.hy-menu-top > .hy-regions-overlay {
+  grid-row: 2;
+}
+
+.hy-menu-top > .hy-regions-overlay {
+  top: var(--hy-appbar-height, 0px);
+  height: calc(100vh - var(--hy-appbar-height, 0px));
+}
+
+.hy-menu-top .hy-header:not(.hy-header-narrow) {
+  top: var(--hy-appbar-height, 0px);
+}
+
+.hy-menu-top .hy-screen > .hy-page {
+  --hy-sticky-top: calc(var(--hy-appbar-height, 0px) + var(--hy-header-height, 0px));
+}
+
+/* The header stays on view, so its actions are at hand anywhere on a long page. */
+.hy-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -1rem -1.25rem 0.5rem;
+  padding: 1rem 1.25rem 0.5rem;
+  background: var(--hy-bg);
+}
+
+/* In a narrow window only the bar with the controls stays; the title under it scrolls away. */
+.hy-header.hy-header-narrow {
+  display: contents;
+}
+
+.hy-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: -0.75rem -0.75rem 0.25rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--hy-bg);
+}
+
+.hy-bar-space {
+  flex: 1;
+}
+
+.hy-screen > .hy-page {
+  --hy-sticky-top: var(--hy-header-height, 0px);
+}
+
+/* What gets focus or is scrolled to does not land under the header. */
+.hy-page :is(a, button, input, select, textarea, summary, [tabindex], [data-hy-id]) {
+  scroll-margin-top: calc(var(--hy-sticky-top, 0px) + 0.5rem);
+}
+
+/* In a short window, such as at 400% zoom, the header would cover the page. */
+@media (max-height: 30rem) {
+  .hy-header,
+  .hy-bar,
+  .hy-appbar {
+    position: static;
+  }
+
+  .hy-screen > .hy-page,
+  .hy-menu-top .hy-screen > .hy-page {
+    --hy-sticky-top: 0px;
+  }
+}
+
+.hy-title {
+  flex: 1;
+  font-size: 1.4rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The title and the page's facts (core 2.2): the facts follow the title on
+   its line and wrap to a row below it when there is no room. */
+.hy-heading {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+}
+
+.hy-heading > .hy-title,
+.hy-heading > .hy-region-title {
+  flex: 0 1 auto;
+}
+
+.hy-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+halyard-app .hy-fact {
+  overflow-wrap: anywhere;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+.hy-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hy-fact-label {
+  color: var(--hy-muted);
+}
+
+halyard-app .hy-fact-pill {
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: var(--hy-surface);
+  font-weight: 600;
+}
+
+halyard-app button.hy-fact {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+
+halyard-app button.hy-fact-pill {
+  text-decoration: none;
+}
+
+halyard-app button.hy-fact:hover:not(:disabled) {
+  filter: brightness(0.95);
+  text-decoration-style: solid;
+}
+
+halyard-app .hy-tone-info,
+halyard-app .hy-tone-active {
+  background: var(--hy-accent-soft);
+  color: var(--hy-accent);
+}
+
+halyard-app .hy-tone-waiting,
+halyard-app .hy-tone-warning {
+  background: var(--hy-warning-soft);
+  color: var(--hy-warning);
+}
+
+halyard-app .hy-tone-success {
+  background: var(--hy-success-soft);
+  color: var(--hy-success);
+}
+
+halyard-app .hy-tone-danger {
+  background: var(--hy-danger-soft);
+  color: var(--hy-danger);
+}
+
+halyard-app .hy-icon-button {
+  border: 0;
+  background: none;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--hy-radius);
+  color: var(--hy-muted);
+  line-height: 1.2;
+  cursor: pointer;
+  list-style: none;
+}
+
+halyard-app .hy-icon-button:hover {
+  background: var(--hy-accent-soft);
+  color: var(--hy-accent);
+}
+
+halyard-app summary.hy-icon-button::-webkit-details-marker {
+  display: none;
+}
+
+halyard-app summary.hy-menu-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  background: var(--hy-surface);
+  padding: 0.35rem 0.8rem;
+  cursor: pointer;
+}
+
+halyard-app summary.hy-menu-text::-webkit-details-marker {
+  display: none;
+}
+
+halyard-app summary.hy-menu-text.hy-main {
+  background: var(--hy-accent);
+  border-color: var(--hy-accent);
+  color: var(--hy-bg);
+}
+
+.hy-menu-chevron {
+  font-size: 0.75em;
+}
+
+.hy-badge {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--hy-border);
+  color: var(--hy-muted);
+  white-space: nowrap;
+}
+
+/* A failed stream that reconnects within 3 s shows no notice. Hidden also hides it from screen readers. */
+.hy-lost {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--hy-radius);
+  background: var(--hy-warning-soft);
+  color: var(--hy-warning);
+  font-size: 0.875rem;
+  animation: hy-lost 0s 3s backwards;
+}
+
+.hy-lost button {
+  margin-left: auto;
+}
+
+@keyframes hy-lost {
+  from {
+    visibility: hidden;
+  }
+}
+
+.hy-markup {
+  margin: 1.25rem 0;
+  border-radius: var(--hy-radius);
+}
+
+.hy-markup .hy-markup {
+  margin: 0.5rem 0 0.5rem 1rem;
+}
+
+.hy-markup.hy-drop-target {
+  outline: 2px dashed var(--hy-accent);
+  outline-offset: 4px;
+}
+
+.hy-markup-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--hy-muted);
+  font-size: 0.9rem;
+  margin-bottom: 0.4rem;
+}
+
+.hy-blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  overflow: visible;
+}
+
+.hy-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border-top: 1px solid var(--hy-border);
+  background: var(--hy-bg);
+}
+
+.hy-row:first-child {
+  border-top: 0;
+  border-radius: var(--hy-radius) var(--hy-radius) 0 0;
+}
+
+.hy-row:last-child {
+  border-radius: 0 0 var(--hy-radius) var(--hy-radius);
+}
+
+.hy-row:only-child {
+  border-radius: var(--hy-radius);
+}
+
+.hy-row.hy-clickable {
+  cursor: pointer;
+}
+
+.hy-row.hy-clickable:hover {
+  background: var(--hy-surface);
+}
+
+.hy-row[draggable="true"] {
+  cursor: grab;
+}
+
+.hy-row.hy-highlight {
+  background: var(--hy-accent-soft);
+  transition: background 0.3s;
+}
+
+.hy-row.hy-problem {
+  box-shadow: inset 3px 0 0 var(--hy-danger);
+}
+
+.hy-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hy-label {
+  font-weight: 600;
+}
+
+.hy-text {
+  margin: 0.15rem 0 0;
+  color: var(--hy-muted);
+  white-space: pre-wrap;
+}
+
+.hy-caption {
+  font-size: 0.8rem;
+  color: var(--hy-muted);
+}
+
+.hy-fields {
+  margin: 0.25rem 0 0;
+}
+
+.hy-field {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.hy-field dt {
+  color: var(--hy-muted);
+  min-width: 6rem;
+}
+
+.hy-field dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.hy-unsupported .hy-caption {
+  font-style: italic;
+}
+
+.hy-menu {
+  position: relative;
+}
+
+.hy-menu-list {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  min-width: 12rem;
+  padding: 0.3rem;
+  background: var(--hy-bg);
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
+}
+
+halyard-app .hy-menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0.35rem 0.6rem;
+}
+
+halyard-app .hy-menu-item:hover {
+  background: var(--hy-accent-soft);
+}
+
+halyard-app .hy-menu-item.hy-danger {
+  color: var(--hy-danger);
+}
+
+halyard-app .hy-menu-item.hy-main {
+  font-weight: 600;
+  color: var(--hy-accent);
+  background: none;
+}
+
+.hy-menu-heading {
+  font-size: 0.8rem;
+  color: var(--hy-muted);
+  padding: 0.35rem 0.6rem 0.1rem;
+}
+
+halyard-app .hy-indent {
+  padding-left: 1.4rem;
+}
+
+.hy-notices {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--hy-radius);
+}
+
+.hy-notices.hy-refused {
+  background: var(--hy-danger-soft);
+  color: var(--hy-danger);
+}
+
+.hy-notices.hy-warnings {
+  background: var(--hy-warning-soft);
+  color: var(--hy-warning);
+}
+
+.hy-unavailable,
+.hy-loading,
+.hy-empty {
+  text-align: center;
+  color: var(--hy-muted);
+  padding: 3rem 1rem;
+}
+
+.hy-dialog {
+  border: 1px solid var(--hy-border);
+  border-radius: calc(var(--hy-radius) * 1.5);
+  background: var(--hy-bg);
+  color: var(--hy-text);
+  padding: 1.25rem;
+  width: min(32rem, calc(100vw - 2rem));
+  box-shadow: 0 12px 48px rgb(0 0 0 / 0.25);
+}
+
+.hy-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.hy-dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.hy-dialog.hy-task {
+  width: min(44rem, calc(100vw - 2rem));
+  padding: 0;
+}
+
+.hy-dialog.hy-task .hy-screen {
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.hy-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.hy-input.hy-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hy-input input[type="text"],
+.hy-input input[type="date"],
+.hy-input select,
+.hy-input textarea {
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  padding: 0.4rem 0.55rem;
+  background: var(--hy-bg);
+}
+
+.hy-input.hy-invalid input,
+.hy-input.hy-invalid select,
+.hy-input.hy-invalid textarea {
+  border-color: var(--hy-danger);
+}
+
+/* Autosave (spec 6.5.4): where there is hover, inputs read as text until hovered or focused. */
+@media (hover: hover) {
+  .hy-input.hy-autosave:not(.hy-invalid) input[type="text"],
+  .hy-input.hy-autosave:not(.hy-invalid) input[type="date"],
+  .hy-input.hy-autosave:not(.hy-invalid) select,
+  .hy-input.hy-autosave:not(.hy-invalid) textarea {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .hy-input.hy-autosave:not(.hy-invalid) select {
+    appearance: none;
+  }
+
+  .hy-input.hy-autosave input:hover,
+  .hy-input.hy-autosave select:hover,
+  .hy-input.hy-autosave textarea:hover,
+  .hy-input.hy-autosave input:focus,
+  .hy-input.hy-autosave select:focus,
+  .hy-input.hy-autosave textarea:focus {
+    border-color: var(--hy-border);
+    background: var(--hy-bg);
+  }
+}
+
+/* The chosen value of a choice coloured by a decoration (spec 20.5), also in autosave forms.
+   The open list stays plain. Forced colours drop the colour. */
+.hy-input select.hy-choice-colored,
+.hy-input.hy-autosave select.hy-choice-colored {
+  background: var(--hy-choice-bg, var(--hy-bg));
+  color: var(--hy-choice-fg, var(--hy-text));
+  border-radius: 999px;
+}
+
+.hy-input:not(.hy-invalid) select.hy-choice-colored,
+.hy-input.hy-autosave:not(.hy-invalid) select.hy-choice-colored {
+  border-color: color-mix(in srgb, var(--hy-choice-fg, var(--hy-text)) 35%, transparent);
+}
+
+.hy-input select.hy-choice-colored option {
+  background: Canvas;
+  color: CanvasText;
+}
+
+@media (forced-colors: active) {
+  .hy-input select.hy-choice-colored,
+  .hy-input.hy-autosave select.hy-choice-colored {
+    background: Field;
+    color: FieldText;
+    border-color: CanvasText;
+  }
+}
+
+/* The state keeps its line while empty: text appearing under the input
+   would move the buttons below it between press and release, and the
+   click would miss. */
+.hy-save-state {
+  display: block;
+  color: var(--hy-muted);
+  font-size: 0.85rem;
+}
+
+.hy-save-state.hy-state-error {
+  color: var(--hy-danger);
+}
+
+.hy-error {
+  color: var(--hy-danger);
+  font-size: 0.85rem;
+}
+
+.hy-help {
+  color: var(--hy-muted);
+  margin-top: -0.5rem;
+}
+
+.hy-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.hy-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.hy-targets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hy-toasts {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 20;
+}
+
+.hy-toast {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  background: var(--hy-text);
+  color: var(--hy-bg);
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--hy-radius);
+  max-width: 24rem;
+  overflow-wrap: anywhere;
+}
+
+.hy-toast .hy-notices {
+  margin: 0.4rem 0 0;
+}
+
+.hy-toast .hy-icon-button {
+  color: inherit;
+}
+
+.hy-links {
+  margin-top: 1.5rem;
+}
+
+halyard-app .hy-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+halyard-app button.hy-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+}
+
+halyard-app a.hy-menu-item {
+  display: block;
+  padding: 0.35rem 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--hy-radius);
+}
+
+halyard-app a.hy-menu-item:hover {
+  background: var(--hy-accent-soft);
+}
+
+halyard-app a.hy-open {
+  text-decoration: none;
+}
+
+/* A click on the row opens it. Its own link shows only with keyboard focus, and stays there for assistive technology. */
+.hy-row > .hy-open:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.hy-row:focus-visible,
+.hy-row.hy-selected {
+  outline: 2px solid var(--hy-accent);
+  outline-offset: -2px;
+}
+
+.hy-row.hy-busy {
+  opacity: 0.65;
+}
+
+.hy-choose {
+  margin-top: 0.25rem;
+}
+
+/* Shows only once a load is slow (data-on), with a fade in and out. */
+.hy-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+
+.hy-progress-bar[data-on] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease;
+}
+
+.hy-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--hy-accent), transparent);
+  background-size: 50% 100%;
+  animation: hy-progress 1.2s linear infinite;
+}
+
+@keyframes hy-progress {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hy-progress {
+    animation: none;
+    background: var(--hy-accent);
+  }
+}
+
+.hy-bulk {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  border-radius: var(--hy-radius);
+  background: var(--hy-accent-soft);
+}
+
+.hy-form > .hy-buttons {
+  margin-top: 0.5rem;
+}
+
+.hy-input .hy-help {
+  margin: 0.25rem 0 0;
+}
+
+.hy-sidebar .hy-region {
+  margin: 0 -0.25rem;
+}
+
+.hy-region-empty {
+  min-height: 8rem;
+}
+
+.hy-sidebar .hy-region .hy-blocks {
+  border: 0;
+}
+
+.hy-sidebar .hy-region .hy-row {
+  background: none;
+  padding: 0.35rem 0.5rem;
+}
+
+.hy-regions-trailing {
+  grid-column: 3;
+  grid-row: 1;
+  background: var(--hy-surface);
+  border-left: 1px solid var(--hy-border);
+  padding: 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Overlay regions (core 10.2): beside the sidebar, over the main screen, which does not move. */
+.hy-regions-overlay {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 100vh;
+  max-width: 100%;
+  display: flex;
+  background: var(--hy-bg);
+  border-right: 1px solid var(--hy-border);
+  box-shadow: 6px 0 24px rgb(0 0 0 / 0.12);
+}
+
+.hy-regions-overlay > .hy-region:not(.hy-region-pages),
+.hy-region-pages > .hy-region-column {
+  width: var(--hy-overlay);
+  min-width: 0;
+  overflow: auto;
+  padding: 1rem 0.75rem;
+}
+
+.hy-region-pages {
+  display: flex;
+}
+
+.hy-region-pages > .hy-region-column + .hy-region-column {
+  border-left: 1px solid var(--hy-border);
+}
+
+/* In a narrow window an overlay region is a full-screen sheet. */
+.hy-narrow > .hy-regions-overlay {
+  position: fixed;
+  inset: 0;
+  height: auto;
+}
+
+.hy-narrow > .hy-regions-overlay > .hy-region:not(.hy-region-pages),
+.hy-narrow .hy-region-pages,
+.hy-narrow .hy-region-pages > .hy-region-column:last-child {
+  width: 100%;
+}
+
+/* Without room for 2, only the top page shows (core 10.2.3). */
+.hy-narrow .hy-region-pages > .hy-region-column:not(:last-child) {
+  display: none;
+}
+
+.hy-region-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0.5rem 0.5rem;
+}
+
+.hy-region-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.hy-palette {
+  padding: 0.5rem;
+}
+
+.hy-palette-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--hy-border);
+  border-radius: var(--hy-radius);
+  padding: 0.5rem 0.6rem;
+  background: var(--hy-bg);
+}
+
+.hy-palette-list,
+.hy-relation-list {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  max-height: 20rem;
+  overflow: auto;
+}
+
+.hy-palette-list li,
+.hy-relation-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--hy-radius);
+  cursor: pointer;
+}
+
+.hy-palette-list li.hy-active,
+.hy-relation-list li.hy-active {
+  background: var(--hy-accent-soft);
+}
+
+hy-relation,
+hy-suggest {
+  position: relative;
+  display: block;
+}
+
+.hy-relation-list li.hy-create {
+  justify-content: flex-start;
+  gap: 0.3rem;
+  color: var(--hy-accent);
+  border-top: 1px solid var(--hy-border);
+}
+
+.hy-relation-popup .hy-relation-list {
+  margin: 0;
+}
+
+.hy-relation-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem;
+  border-top: 1px solid var(--hy-border);
+}
+
+.hy-relation-popup,
+.hy-suggest-list {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  background: var(--hy-bg);
+  border: 1px solid var(--hy-border);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.15);
+}
+
+halyard-app kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--hy-border);
+  border-radius: 4px;
+}
+
+.hy-outline {
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
+.hy-sidebar-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hy-border);
+}
+
+.hy-deck-bar,
+.hy-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hy-deck-bar {
+  margin-top: 1rem;
+}
+
+.hy-deck-actions {
+  margin-left: auto;
+}
+
+/* Presenting covers the app window. Toasts (20) stay above it. */
+.hy-deck.hy-presenting {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  background: var(--hy-bg);
+  padding: 3.5rem max(1.25rem, 10vw) 1.25rem;
+}
+
+.hy-presenting .hy-deck-step {
+  flex: 1;
+  font-size: 1.35rem;
+}
+
+halyard-app .hy-deck-exit {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 25;
+}
+
+/* A drag handle on the sidebar's right edge. It sits over the border so it takes no column. */
+.hy-sidebar-resize {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 6px;
+  margin-right: -3px;
+  cursor: col-resize;
+  z-index: 2;
+  touch-action: none;
+}
+
+.hy-sidebar-resize:hover,
+.hy-sidebar-resize:focus-visible,
+.hy-resizing .hy-sidebar-resize {
+  background: var(--hy-accent, var(--hy-border));
+  outline: none;
+}
+
+.hy-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* Marks (core 3.1): emphasis only, the text stays as it is. */
+.hy-mark {
+  background: var(--hy-accent-soft);
+  color: inherit;
+  border-bottom: 2px solid var(--hy-accent);
+  cursor: pointer;
+}
+
+.hy-mark-heading {
+  font-weight: 600;
+}
+
+/* The floating quote button (core 6.4) sits over the text selection. */
+.hy-quote-button {
+  position: fixed;
+  z-index: 30;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+
+/* Placed markup (core 4.6): a vocabulary's stylesheet lays out the list. Cells that hold markup get the row's padding and separator. */
+.hy-placed > .hy-cell:not(.hy-row) {
+  padding: 0.65rem 0.8rem;
+  border-top: 1px solid var(--hy-border);
+  min-width: 0;
+}
+
+.hy-placed > .hy-cell:not(.hy-row):first-child {
+  border-top: 0;
+}
+
+/* A narrow window (core 10, "On a phone"): one column, a tab bar at the
+   bottom, the menu as a view in place of the main area, and regions as
+   full-screen sheets. The client sets .hy-narrow below 768px; style the
+   class, not the width, so the theme and the client agree. */
+.hy-app.hy-narrow {
+  --hy-tabbar: 3.5rem;
+  display: block;
+  overflow-x: clip;
+}
+
+.hy-narrow .hy-screen {
+  padding: 0.75rem max(0.75rem, env(safe-area-inset-right)) 2rem max(0.75rem, env(safe-area-inset-left));
+}
+
+.hy-narrow.hy-has-tabs > .hy-main-area,
+.hy-narrow.hy-has-tabs > .hy-menu-view {
+  padding-bottom: calc(var(--hy-tabbar) + env(safe-area-inset-bottom));
+}
+
+.hy-narrow > .hy-menu-view {
+  border-right: 0;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 1rem max(0.75rem, env(safe-area-inset-left));
+}
+
+.hy-narrow > .hy-main-area[hidden] {
+  display: none;
+}
+
+.hy-menu-view-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.hy-menu-view-header > .hy-shell-title {
+  flex: 1;
+  margin: 0 0.5rem;
+}
+
+.hy-narrow .hy-header-narrow > .hy-heading {
+  margin: 0.25rem 0 1rem;
+}
+
+.hy-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  height: var(--hy-tabbar);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--hy-surface);
+  border-top: 1px solid var(--hy-border);
+}
+
+halyard-app .hy-tabbar-item {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0.25rem 0.15rem;
+  color: var(--hy-muted);
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+
+halyard-app .hy-tabbar-item[aria-current="page"],
+halyard-app .hy-tabbar-item[aria-expanded="true"] {
+  color: var(--hy-accent);
+  font-weight: 600;
+}
+
+.hy-tabbar-icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  flex: none;
+}
+
+.hy-tabbar-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The tab bar never rides on the on-screen keyboard. */
+.hy-narrow:has(input:focus, textarea:focus, select:focus, [contenteditable]:focus) > .hy-tabbar {
+  display: none;
+}
+
+/* In a short window, such as at 400% zoom, the tab bar ends the page instead of covering it. */
+@media (max-height: 30rem) {
+  .hy-tabbar {
+    position: static;
+  }
+
+  .hy-narrow.hy-has-tabs > .hy-main-area,
+  .hy-narrow.hy-has-tabs > .hy-menu-view {
+    padding-bottom: 0;
+  }
+}
+
+.hy-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--hy-bg);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+.hy-sheet:focus {
+  outline: none;
+}
+
+.hy-sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--hy-surface);
+  border-bottom: 1px solid var(--hy-border);
+}
+
+.hy-sheet-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hy-sheet > .hy-region {
+  padding: 0.75rem;
+}
+
+.hy-narrow > .hy-regions-overlay {
+  overscroll-behavior: contain;
+}
+
+.hy-narrow > .hy-toasts {
+  left: 0.75rem;
+  right: 0.75rem;
+}
+
+.hy-narrow.hy-has-tabs > .hy-toasts {
+  bottom: calc(var(--hy-tabbar) + env(safe-area-inset-bottom) + 0.75rem);
+}
+
+.hy-narrow .hy-palette {
+  width: calc(100vw - 1.5rem);
+  margin-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+/* Touch targets of at least 44px in a narrow window. */
+.hy-narrow button,
+.hy-narrow summary.hy-icon-button,
+.hy-narrow summary.hy-menu-text {
+  min-height: 44px;
+}
+
+.hy-narrow .hy-icon-button {
+  min-width: 44px;
+}
+
+.hy-narrow .hy-menu-page .hy-row,
+.hy-narrow .hy-menu-view .hy-region .hy-row {
+  min-height: 44px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+/* Field labels take only their own width in a narrow window, so values keep room. */
+.hy-narrow .hy-field dt {
+  min-width: 0;
+}
+
+.hy-narrow .hy-field {
+  align-items: center;
+}
+
+.hy-row[hidden],
+.hy-input[hidden] {
+  display: none !important;
+}
+
+/* A region placed inside a vocabulary layout. */
+hy-area { display: block; min-width: 0; }
+.hy-row:has(> .hy-content > hy-area[data-empty]) { display: none; }
+dialog.hy-area-detail[open] {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border: 0;
+  color: inherit;
+  background: var(--hy-bg);
+  overscroll-behavior: contain;
+}
+.hy-area-detail > .hy-region { padding: .75rem; }
+.hy-area-detail > .hy-region > .hy-region-header { display: none; }
+
+.hy-region-tools, .hy-adjacent {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.hy-adjacent { margin-inline-end: auto; }
+.hy-adjacent button:disabled { opacity: .35; cursor: default; }
+.hy-form:not(:has([data-hy-optional-empty]:not([hidden]))) > .hy-show-empty,
+[data-hy-fold-empty] [data-hy-optional-empty]:not(:focus-within),
+[data-hy-fold-empty] .hy-row:has(> .hy-content > [data-hy-optional-empty]:not(:focus-within)) {
+  display: none;
+}
+.hy-show-empty { align-self: flex-start; justify-self: start; }
+
+.hy-mark-choice section + section {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hy-border);
+}
+
+.hy-mark-choice .hy-buttons {
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.hy-saved-views { padding: .5rem; border-bottom: 1px solid var(--hy-border); }
+.hy-saved-views summary { cursor: pointer; }
+.hy-saved-views :is(form, div) { display: flex; gap: .5rem; margin-block: .5rem; }
+.hy-saved-views :is(input, button:first-child) { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }

@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+.build/
+.swiftpm/
+ts/lit/test-results/
+
+/go/cmd/halyard/halyard
+*.test

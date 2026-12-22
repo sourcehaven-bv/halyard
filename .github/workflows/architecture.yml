@@ -1,0 +1,118 @@
+name: Architecture
+
+# Runs archplan ci on each pull request: new findings, the ratchet and a
+# diagram of the dependencies that changed. The check job runs the pull
+# request's code with a read-only token and no secrets; the comment job
+# posts the summary and does not run that code. See
+# https://github.com/vloothuis/archplan/blob/develop/docs/ci.md.
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+env:
+  # archplan develop with trace-go (vloothuis/archplan#49)
+  ARCHPLAN_SHA: 6eddae0843b10da480c1e4c277afc8d63c740373
+
+jobs:
+  archplan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache: false
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+      - name: Install archplan
+        run: |
+          git clone --quiet https://github.com/vloothuis/archplan "$RUNNER_TEMP/archplan"
+          git -C "$RUNNER_TEMP/archplan" checkout --quiet "$ARCHPLAN_SHA"
+          go build -C "$RUNNER_TEMP/archplan/exporters/archplan-go" -o "$RUNNER_TEMP/bin/archplan-go" .
+          echo "$RUNNER_TEMP/archplan/bin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # The Elixir exporter reads the compiled modules. On a cold build it
+      # assigns some files to other components, so compile both sides first.
+      - name: Export the base
+        run: |
+          base="$RUNNER_TEMP/base"
+          git worktree add --detach --quiet "$base" "$(git merge-base "origin/$BASE_REF" HEAD)"
+          if [ ! -f "$base/go/go.mod" ]; then
+            # Re-export the original public source with the same tools.
+            # The checked-in model predates the last upstream changes.
+            git -C "$base" fetch --no-tags --depth=1 https://github.com/vloothuis-lieuwes/halyard.git 61c752b1f6f39d58b3181107b493dcdf19a3a154
+            git -C "$base" checkout --quiet --detach FETCH_HEAD
+            # Keep package identity stable when comparing the same HTTP boundary.
+            find "$base/go" -type f \( -name '*.go' -o -name go.mod \) -exec sed -i 's|github.com/vloothuis-lieuwes/halyard|github.com/sourcehaven-bv/halyard|g' {} +
+          fi
+          rm -rf "$base/.archplan"
+          cp -R .archplan "$base/.archplan"
+          rm -rf "$base/.archplan/sequences" "$base/.archplan/model.archmodel.json"
+          (cd "$base/elixir" && mix deps.get && mix compile)
+          rc=0
+          (cd "$base" && archplan ci --no-diagram --summary /dev/null) || rc=$?
+          test "$rc" -le 1
+          test -s "$base/.archplan/model.archmodel.json"
+        env:
+          ARCHPLAN_CI_TRUST: "1"
+          BASE_REF: main
+      # Export the head from the same state as the base: no model file.
+      - name: Compile the head
+        run: |
+          rm -f .archplan/model.archmodel.json
+          (cd elixir && mix deps.get && mix compile)
+      - name: archplan ci
+        run: |
+          # A checkout of the empty base cannot resolve the model's source
+          # files. Compare the imported model in this tree for the first PR.
+          args=()
+          if git cat-file -e "$(git merge-base "origin/$BASE_REF" HEAD):go/go.mod" 2>/dev/null; then
+            args=(--base "origin/$BASE_REF")
+          fi
+          archplan ci "${args[@]}" \
+            --base-model "$RUNNER_TEMP/base/.archplan/model.archmodel.json" \
+            --format github --summary archplan-summary.md --diagram-dir archplan-diagrams
+        env:
+          ARCHPLAN_CI_TRUST: "1"
+          BASE_REF: main
+      - if: always()
+        run: test -f archplan-summary.md && cat archplan-summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: archplan
+          if-no-files-found: ignore
+          path: |
+            archplan-summary.md
+            archplan-diagrams/
+
+  comment:
+    needs: archplan
+    if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: archplan
+      - run: >
+          test -f archplan-summary.md &&
+          gh pr comment "$PR" --repo "$REPO" --body-file archplan-summary.md
+          --edit-last --create-if-none
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
