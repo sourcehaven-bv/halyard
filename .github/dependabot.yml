@@ -1,0 +1,32 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 7
+  - package-ecosystem: gomod
+    directories:
+      - "/go"
+      - "/go/client/tui"
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 3
+  - package-ecosystem: npm
+    directories:
+      - "/ts"
+      - "/ts/lit"
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 3
+  - package-ecosystem: mix
+    directories:
+      - "/elixir"
+    schedule:
+      interval: daily
+    cooldown:
+      default-days: 3

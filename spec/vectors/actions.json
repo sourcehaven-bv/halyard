@@ -1,0 +1,7232 @@
+{
+  "name": "actions",
+  "description": "Which actions apply where (spec 6.2 to 6.4).",
+  "cases": [
+    {
+      "op": "page_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "new"
+      ],
+      "name": "page: unfillable subject hides the action"
+    },
+    {
+      "op": "markup_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "add-here"
+      ],
+      "id": "lane:todo",
+      "name": "markup selector"
+    },
+    {
+      "op": "markup_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "add-here",
+        "clear"
+      ],
+      "id": "lane:done",
+      "name": "markup id target"
+    },
+    {
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "open",
+        "start",
+        "move"
+      ],
+      "id": "A",
+      "name": "class lists start; drop twin"
+    },
+    {
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "open",
+        "move"
+      ],
+      "id": "B",
+      "name": "class without actions; drop anywhere"
+    },
+    {
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "open",
+        "start",
+        "move",
+        "doing-only"
+      ],
+      "id": "C",
+      "name": "parent selector on blocks"
+    },
+    {
+      "op": "field_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "prio"
+      ],
+      "id": "A",
+      "field": "priority",
+      "name": "field listed in edit"
+    },
+    {
+      "op": "field_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [],
+      "id": "B",
+      "field": "priority",
+      "name": "field not listed: fail closed"
+    },
+    {
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "lane:doing",
+        "lane:done"
+      ],
+      "id": "A",
+      "action": "move",
+      "name": "class drop list"
+    },
+    {
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "lane:todo",
+        "lane:doing",
+        "lane:done"
+      ],
+      "id": "B",
+      "action": "move",
+      "name": "drop star"
+    },
+    {
+      "name": "unknown level and gesture are skipped",
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          },
+          {
+            "id": "hover",
+            "kind": "submit",
+            "label": "Hover",
+            "scope": {
+              "level": "hover"
+            }
+          },
+          {
+            "id": "pinch",
+            "kind": "submit",
+            "label": "Pinch",
+            "scope": {
+              "level": "gesture",
+              "gesture": "pinch"
+            }
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "id": "A",
+      "expect": [
+        "open",
+        "start",
+        "move"
+      ]
+    },
+    {
+      "name": "unknown level at page level",
+      "op": "page_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          },
+          {
+            "id": "hover",
+            "kind": "submit",
+            "label": "Hover",
+            "scope": {
+              "level": "hover"
+            }
+          },
+          {
+            "id": "pinch",
+            "kind": "submit",
+            "label": "Pinch",
+            "scope": {
+              "level": "gesture",
+              "gesture": "pinch"
+            }
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": [
+        "new"
+      ]
+    },
+    {
+      "op": "preconditions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": {
+        "status": "s1"
+      },
+      "id": "A",
+      "action": "move",
+      "name": "preconditions from touches"
+    },
+    {
+      "op": "preconditions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "expect": {},
+      "id": "B",
+      "action": "move",
+      "name": "no tokens, no preconditions"
+    },
+    {
+      "name": "kinds: page actions by kind",
+      "op": "page_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "expect": [
+        "go",
+        "notify",
+        "settings",
+        "submit-to",
+        "open-until"
+      ]
+    },
+    {
+      "name": "kinds: vocabulary kinds not in caps are not offered",
+      "op": "page_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "expect": [
+        "go",
+        "submit-to",
+        "open-until"
+      ]
+    },
+    {
+      "name": "kinds: vocabulary kinds without their manifest are not offered",
+      "op": "page_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "x.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "x.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "x.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "x.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "x.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "x.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "x.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "x.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "x.permission@1,x.settings@1",
+      "expect": [
+        "go",
+        "submit-to",
+        "open-until"
+      ]
+    },
+    {
+      "name": "kinds: block actions; gestures only of kind open or submit",
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "A",
+      "expect": [
+        "open-legacy",
+        "block-local",
+        "block-open",
+        "drop-open"
+      ]
+    },
+    {
+      "name": "kinds: a drop of kind open needs a class",
+      "op": "block_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "N",
+      "expect": [
+        "open-legacy",
+        "block-local",
+        "block-open"
+      ]
+    },
+    {
+      "name": "kinds: preconditions of a submit",
+      "op": "preconditions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "A",
+      "action": "block-submit",
+      "expect": {
+        "status": "s1"
+      }
+    },
+    {
+      "name": "kinds: touches on another kind are ignored",
+      "op": "preconditions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "A",
+      "action": "block-open",
+      "expect": {}
+    },
+    {
+      "name": "kinds: drop targets of an open drop",
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "A",
+      "action": "drop-open",
+      "expect": [
+        "lane:x"
+      ]
+    },
+    {
+      "name": "kinds: no drop targets without a class",
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "N",
+      "action": "drop-open",
+      "expect": []
+    },
+    {
+      "name": "kinds: no drop targets for a vocabulary kind",
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "A",
+      "action": "drop-local",
+      "expect": []
+    },
+    {
+      "name": "kinds: field actions of every kind need the field in edit",
+      "op": "field_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/k",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "class": "c1",
+            "v": {
+              "status": "s1"
+            }
+          },
+          {
+            "id": "N",
+            "type": "halyard.entry@1",
+            "label": "None"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:x",
+            "kind": "halyard.section@1",
+            "label": "X",
+            "start": "A",
+            "end": "N"
+          }
+        ],
+        "subject": "S1",
+        "classes": {
+          "c1": {
+            "drop": [
+              "*"
+            ],
+            "actions": [
+              "drag-local"
+            ]
+          }
+        },
+        "actions": [
+          {
+            "id": "go",
+            "kind": "open",
+            "label": "go",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/go"
+          },
+          {
+            "id": "teleport",
+            "kind": "teleport",
+            "label": "teleport",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "bare-word",
+            "kind": "permission",
+            "label": "bare-word",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "camera"
+            }
+          },
+          {
+            "id": "no-kind",
+            "label": "no-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/nowhere"
+          },
+          {
+            "id": "bad-kind",
+            "kind": "Not A Kind",
+            "label": "bad-kind",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/bad"
+          },
+          {
+            "id": "legacy",
+            "label": "legacy",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "notify",
+            "kind": "device.permission@1",
+            "label": "notify",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "notifications"
+            }
+          },
+          {
+            "id": "settings",
+            "kind": "device.settings@1",
+            "label": "settings",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "broken",
+            "kind": "device.permission@1",
+            "label": "broken",
+            "scope": {
+              "level": "page"
+            },
+            "props": {
+              "permission": "location"
+            }
+          },
+          {
+            "id": "missing",
+            "kind": "device.permission@1",
+            "label": "missing",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "other-vocab",
+            "kind": "x.share@1",
+            "label": "other-vocab",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "open-no-to",
+            "kind": "open",
+            "label": "open-no-to",
+            "scope": {
+              "level": "page"
+            }
+          },
+          {
+            "id": "submit-to",
+            "kind": "submit",
+            "label": "submit-to",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true,
+            "to": "/x/{id}"
+          },
+          {
+            "id": "open-until",
+            "kind": "open",
+            "label": "open-until",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/o",
+            "until": "/u/{target}"
+          },
+          {
+            "id": "open-legacy",
+            "kind": "open",
+            "label": "open-legacy",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "to": "/item/{id}"
+          },
+          {
+            "id": "block-local",
+            "kind": "device.settings@1",
+            "label": "block-local",
+            "scope": {
+              "level": "block"
+            }
+          },
+          {
+            "id": "block-submit",
+            "kind": "submit",
+            "label": "block-submit",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "block-open",
+            "kind": "open",
+            "label": "block-open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/o/{id}",
+            "touches": [
+              "status"
+            ],
+            "optimistic": "set"
+          },
+          {
+            "id": "field-open",
+            "kind": "open",
+            "label": "field-open",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            },
+            "to": "/f/{id}"
+          },
+          {
+            "id": "field-local",
+            "kind": "device.settings@1",
+            "label": "field-local",
+            "scope": {
+              "level": "field",
+              "field": "due"
+            }
+          },
+          {
+            "id": "drop-local",
+            "kind": "device.settings@1",
+            "label": "drop-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          },
+          {
+            "id": "drop-open",
+            "kind": "open",
+            "label": "drop-open",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            },
+            "to": "/m/{id}/{target}"
+          },
+          {
+            "id": "drag-local",
+            "kind": "device.settings@1",
+            "label": "drag-local",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drag"
+            }
+          },
+          {
+            "id": "drop-dismiss",
+            "kind": "dismiss",
+            "label": "drop-dismiss",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop"
+            }
+          }
+        ]
+      },
+      "caps": "device.permission@1,device.settings@1",
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ],
+      "id": "N",
+      "field": "due",
+      "expect": []
+    },
+    {
+      "name": "layout: no actions on unlabelled markup",
+      "op": "markup_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          },
+          {
+            "id": "wrap",
+            "kind": "halyard.section@1",
+            "parent": "lane:todo",
+            "start": "A",
+            "end": "B"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          },
+          {
+            "id": "wrap-only",
+            "kind": "submit",
+            "label": "Wrap",
+            "scope": {
+              "level": "markup",
+              "target": "wrap"
+            },
+            "submit": true
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "id": "wrap",
+      "expect": []
+    },
+    {
+      "name": "layout: labelled parent keeps its actions",
+      "op": "markup_actions",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          },
+          {
+            "id": "wrap",
+            "kind": "halyard.section@1",
+            "parent": "lane:todo",
+            "start": "A",
+            "end": "B"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          },
+          {
+            "id": "wrap-only",
+            "kind": "submit",
+            "label": "Wrap",
+            "scope": {
+              "level": "markup",
+              "target": "wrap"
+            },
+            "submit": true
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "id": "lane:todo",
+      "expect": [
+        "add-here"
+      ]
+    },
+    {
+      "name": "layout: unlabelled markup is never a drop target",
+      "op": "drop_targets",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          },
+          {
+            "id": "wrap",
+            "kind": "halyard.section@1",
+            "parent": "lane:todo",
+            "start": "A",
+            "end": "B"
+          }
+        ],
+        "actions": [
+          {
+            "id": "new",
+            "kind": "submit",
+            "label": "New",
+            "scope": {
+              "level": "page"
+            },
+            "submit": true
+          },
+          {
+            "id": "needs-subject",
+            "kind": "open",
+            "label": "Mine",
+            "scope": {
+              "level": "page"
+            },
+            "to": "/item/{subject}"
+          },
+          {
+            "id": "open",
+            "kind": "open",
+            "label": "Open",
+            "scope": {
+              "level": "block"
+            },
+            "to": "/item/{id}"
+          },
+          {
+            "id": "start",
+            "kind": "submit",
+            "label": "Start",
+            "scope": {
+              "level": "block",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "archive",
+            "kind": "submit",
+            "label": "Archive",
+            "scope": {
+              "level": "block"
+            },
+            "submit": true
+          },
+          {
+            "id": "add-here",
+            "kind": "submit",
+            "label": "Add",
+            "scope": {
+              "level": "markup",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true
+          },
+          {
+            "id": "clear",
+            "kind": "submit",
+            "label": "Clear",
+            "scope": {
+              "level": "markup",
+              "target": "lane:done"
+            },
+            "submit": true
+          },
+          {
+            "id": "prio",
+            "kind": "submit",
+            "label": "Priority",
+            "scope": {
+              "level": "field",
+              "field": "priority",
+              "target": {
+                "type": "halyard.entry@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "set",
+            "touches": [
+              "priority"
+            ]
+          },
+          {
+            "id": "move",
+            "kind": "submit",
+            "label": "Move",
+            "scope": {
+              "level": "gesture",
+              "gesture": "drop",
+              "target": {
+                "kind": "halyard.section@1"
+              }
+            },
+            "submit": true,
+            "optimistic": "move",
+            "touches": [
+              "status"
+            ]
+          },
+          {
+            "id": "odd",
+            "kind": "open",
+            "label": "Odd",
+            "to": "/odd",
+            "scope": {
+              "level": "block",
+              "target": {
+                "color": "red"
+              }
+            }
+          },
+          {
+            "id": "doing-only",
+            "kind": "open",
+            "label": "Doing only",
+            "scope": {
+              "level": "block",
+              "target": {
+                "parent": "lane:doing"
+              }
+            },
+            "to": "/x/{id}"
+          },
+          {
+            "id": "wrap-only",
+            "kind": "submit",
+            "label": "Wrap",
+            "scope": {
+              "level": "markup",
+              "target": "wrap"
+            },
+            "submit": true
+          }
+        ],
+        "classes": {
+          "c1": {
+            "actions": [
+              "start"
+            ],
+            "edit": [
+              "priority"
+            ],
+            "drop": [
+              "lane:doing",
+              "lane:done"
+            ]
+          },
+          "c2": {
+            "drop": [
+              "*"
+            ]
+          }
+        }
+      },
+      "id": "B",
+      "action": "move",
+      "expect": [
+        "lane:todo",
+        "lane:doing",
+        "lane:done"
+      ]
+    }
+  ]
+}

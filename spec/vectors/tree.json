@@ -1,0 +1,353 @@
+{
+  "name": "tree",
+  "description": "Resolving blocks and markup into a tree (spec 4.3).",
+  "cases": [
+    {
+      "name": "board",
+      "op": "tree",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "m": "lane:todo",
+          "c": [
+            "A",
+            "B"
+          ]
+        },
+        {
+          "m": "lane:doing",
+          "c": [
+            "C"
+          ]
+        },
+        {
+          "m": "lane:done",
+          "c": []
+        }
+      ]
+    },
+    {
+      "name": "swimlanes with empty lanes",
+      "op": "tree",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board?swim=priority",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "Delta"
+          }
+        ],
+        "markup": [
+          {
+            "id": "group:high",
+            "kind": "halyard.section@1",
+            "label": "High",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:high:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:high",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:high:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:high",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "group:low",
+            "kind": "halyard.section@1",
+            "label": "Low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:low",
+            "at": "C"
+          },
+          {
+            "id": "lane:low:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:low"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "m": "group:high",
+          "c": [
+            {
+              "m": "lane:high:todo",
+              "c": [
+                "A"
+              ]
+            },
+            {
+              "m": "lane:high:doing",
+              "c": []
+            },
+            {
+              "m": "lane:high:done",
+              "c": [
+                "B"
+              ]
+            }
+          ]
+        },
+        {
+          "m": "group:low",
+          "c": [
+            {
+              "m": "lane:low:todo",
+              "c": []
+            },
+            {
+              "m": "lane:low:doing",
+              "c": [
+                "C",
+                "D"
+              ]
+            },
+            {
+              "m": "lane:low:done",
+              "c": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "uncovered blocks around markup",
+      "op": "tree",
+      "page": {
+        "halyard": "2.0",
+        "path": "/mixed",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "B"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "C"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "D"
+          }
+        ],
+        "markup": [
+          {
+            "id": "s",
+            "kind": "halyard.section@1",
+            "start": "B",
+            "end": "C"
+          }
+        ]
+      },
+      "expect": [
+        "A",
+        {
+          "m": "s",
+          "c": [
+            "B",
+            "C"
+          ]
+        },
+        "D"
+      ]
+    },
+    {
+      "name": "empty markup at the same block keeps markup order",
+      "op": "tree",
+      "page": {
+        "halyard": "2.0",
+        "path": "/ties",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "A"
+          }
+        ],
+        "markup": [
+          {
+            "id": "e2",
+            "kind": "halyard.section@1",
+            "label": "E2",
+            "at": "A"
+          },
+          {
+            "id": "e1",
+            "kind": "halyard.section@1",
+            "label": "E1",
+            "at": "A"
+          },
+          {
+            "id": "e3",
+            "kind": "halyard.section@1",
+            "label": "E3"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "m": "e2",
+          "c": []
+        },
+        {
+          "m": "e1",
+          "c": []
+        },
+        "A",
+        {
+          "m": "e3",
+          "c": []
+        }
+      ]
+    },
+    {
+      "name": "no blocks",
+      "op": "tree",
+      "page": {
+        "halyard": "2.0",
+        "path": "/e",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [],
+        "markup": [
+          {
+            "id": "x",
+            "kind": "halyard.section@1",
+            "label": "X"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "m": "x",
+          "c": []
+        }
+      ]
+    }
+  ]
+}

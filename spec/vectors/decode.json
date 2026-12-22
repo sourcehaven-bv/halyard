@@ -1,0 +1,3801 @@
+{
+  "name": "decode",
+  "description": "Tolerant decoding of props against a manifest (manifest.md 4).",
+  "cases": [
+    {
+      "name": "every member good",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "facts": [
+          {
+            "field": "p",
+            "label": "P",
+            "value": "1"
+          }
+        ],
+        "tone": "warning",
+        "count": 3,
+        "ratio": 2,
+        "done": true,
+        "span": {
+          "start": "2026-01-01",
+          "end": "2026-01-02"
+        },
+        "spans": [
+          {
+            "start": "2026-02-01",
+            "end": ""
+          }
+        ],
+        "tags": [
+          "b",
+          "a"
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "owner": "ann",
+          "facts": [
+            {
+              "currency": "",
+              "kind": "",
+              "raw": "",
+              "field": "p",
+              "value": "1",
+              "label": "P"
+            }
+          ],
+          "tone": "warning",
+          "count": 3,
+          "ratio": 2,
+          "done": true,
+          "span": {
+            "start": "2026-01-01",
+            "end": "2026-01-02"
+          },
+          "spans": [
+            {
+              "start": "2026-02-01",
+              "end": ""
+            }
+          ],
+          "tags": [
+            "b",
+            "a"
+          ]
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "defaults fill missing optional members",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing core member",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {},
+      "expect": {
+        "ok": false,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": []
+        },
+        "problems": [
+          {
+            "path": "/owner",
+            "code": "missing"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "absent props",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": null,
+      "expect": {
+        "ok": false,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": []
+        },
+        "problems": [
+          {
+            "path": "/owner",
+            "code": "missing"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ill-typed core member",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": 7
+      },
+      "expect": {
+        "ok": false,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": []
+        },
+        "problems": [
+          {
+            "path": "/owner",
+            "code": "type"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ill-typed optional members read as defaults",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "tone": "purple",
+        "count": 1.5,
+        "ratio": "x",
+        "done": "yes",
+        "span": "today",
+        "facts": {}
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": [
+          {
+            "path": "/count",
+            "code": "type"
+          },
+          {
+            "path": "/done",
+            "code": "type"
+          },
+          {
+            "path": "/facts",
+            "code": "type"
+          },
+          {
+            "path": "/ratio",
+            "code": "type"
+          },
+          {
+            "path": "/span",
+            "code": "type"
+          },
+          {
+            "path": "/tone",
+            "code": "value"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer range",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "count": 9007199254740992
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": 9007199254740992,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer out of range",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "count": 1e+16
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": [
+          {
+            "path": "/count",
+            "code": "type"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "integer written with a zero fraction",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "count": 4.0
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": 4,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "bad list elements are dropped",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "facts": [
+          {
+            "label": "A"
+          },
+          {
+            "value": "x"
+          },
+          3,
+          {
+            "label": "B",
+            "value": 1
+          }
+        ],
+        "tags": [
+          "a",
+          "z",
+          1
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [
+            {
+              "currency": "",
+              "kind": "",
+              "raw": "",
+              "field": "",
+              "value": "",
+              "label": "A"
+            },
+            {
+              "currency": "",
+              "kind": "",
+              "raw": "",
+              "field": "",
+              "value": "",
+              "label": "B"
+            }
+          ],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [
+            "a"
+          ],
+          "owner": "ann"
+        },
+        "problems": [
+          {
+            "path": "/facts/1/label",
+            "code": "missing"
+          },
+          {
+            "path": "/facts/2",
+            "code": "type"
+          },
+          {
+            "path": "/facts/3/value",
+            "code": "type"
+          },
+          {
+            "path": "/tags/1",
+            "code": "value"
+          },
+          {
+            "path": "/tags/2",
+            "code": "type"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "struct with a missing core member is absent",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "span": {
+          "end": "x"
+        },
+        "spans": [
+          {
+            "end": "y"
+          },
+          {
+            "start": "s"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [
+            {
+              "start": "s",
+              "end": ""
+            }
+          ],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": [
+          {
+            "path": "/span/start",
+            "code": "missing"
+          },
+          {
+            "path": "/spans/0/start",
+            "code": "missing"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown props are ignored",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@1",
+      "props": {
+        "owner": "ann",
+        "title": "Old",
+        "extra": [
+          1
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "facts": [],
+          "tone": "neutral",
+          "count": -1,
+          "ratio": 0.5,
+          "done": false,
+          "spans": [],
+          "tags": [],
+          "owner": "ann"
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a name without a vocabulary or version is no type",
+      "op": "decode",
+      "kind": "block",
+      "type": "card",
+      "props": {
+        "owner": "ann"
+      },
+      "expect": null,
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unknown type",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.card@2",
+      "props": {},
+      "expect": null,
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "wrong kind",
+      "op": "decode",
+      "kind": "markup",
+      "type": "demo.card@1",
+      "props": {},
+      "expect": null,
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "markup kind",
+      "op": "decode",
+      "kind": "markup",
+      "type": "demo.lane@1",
+      "props": {
+        "count": "x"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "count": -1
+        },
+        "problems": [
+          {
+            "path": "/count",
+            "code": "type"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "lens props",
+      "op": "decode",
+      "kind": "lens",
+      "type": "demo.board@1",
+      "props": {
+        "columns": [
+          "a",
+          2
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "columns": [
+            "a"
+          ]
+        },
+        "problems": [
+          {
+            "path": "/columns/1",
+            "code": "type"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "baseline entry",
+      "op": "decode",
+      "kind": "block",
+      "type": "halyard.entry@1",
+      "props": {
+        "text": "hi",
+        "fields": [
+          {
+            "label": "L"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "text": "hi",
+          "fields": [
+            {
+              "currency": "",
+              "kind": "",
+              "raw": "",
+              "field": "",
+              "value": "",
+              "label": "L"
+            }
+          ]
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "baseline typed field",
+      "op": "decode",
+      "kind": "block",
+      "type": "halyard.entry@1",
+      "props": {
+        "fields": [
+          {
+            "label": "C",
+            "value": "€ 1",
+            "kind": "money",
+            "raw": "1",
+            "currency": "EUR"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "text": "",
+          "fields": [
+            {
+              "currency": "EUR",
+              "kind": "money",
+              "raw": "1",
+              "field": "",
+              "value": "€ 1",
+              "label": "C"
+            }
+          ]
+        },
+        "problems": []
+      }
+    },
+    {
+      "name": "baseline unknown field kind",
+      "op": "decode",
+      "kind": "block",
+      "type": "halyard.entry@1",
+      "props": {
+        "fields": [
+          {
+            "label": "D",
+            "value": "1h",
+            "kind": "duration",
+            "raw": "PT1H"
+          }
+        ]
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "text": "",
+          "fields": [
+            {
+              "currency": "",
+              "kind": "",
+              "raw": "PT1H",
+              "field": "",
+              "value": "1h",
+              "label": "D"
+            }
+          ]
+        },
+        "problems": [
+          {
+            "path": "/fields/0/kind",
+            "code": "value"
+          }
+        ]
+      }
+    },
+    {
+      "name": "baseline section",
+      "op": "decode",
+      "kind": "markup",
+      "type": "halyard.section@1",
+      "props": {
+        "x": 1
+      },
+      "expect": {
+        "ok": true,
+        "value": {},
+        "problems": []
+      }
+    },
+    {
+      "name": "baseline link",
+      "op": "decode",
+      "kind": "link",
+      "type": "halyard.related@1",
+      "props": null,
+      "expect": {
+        "ok": true,
+        "value": {},
+        "problems": []
+      }
+    },
+    {
+      "name": "decoration",
+      "op": "decode",
+      "kind": "decoration",
+      "type": "demo.glow@1",
+      "props": {
+        "tone": "loud"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "tone": "neutral"
+        },
+        "problems": [
+          {
+            "path": "/tone",
+            "code": "value"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "decoration with the wrong kind",
+      "op": "decode",
+      "kind": "block",
+      "type": "demo.glow@1",
+      "props": {},
+      "expect": null,
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "demo",
+          "doc": "A vocabulary for the vectors.",
+          "structs": {
+            "span": {
+              "doc": "A time span.",
+              "members": {
+                "start": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "First day."
+                },
+                "end": {
+                  "type": "string",
+                  "default": "",
+                  "doc": "Last day."
+                }
+              }
+            }
+          },
+          "blocks": {
+            "card@1": {
+              "doc": "A card.",
+              "props": {
+                "owner": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Who owns it."
+                },
+                "facts": {
+                  "type": "list<halyard.field>",
+                  "default": [],
+                  "doc": "Fields."
+                },
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                },
+                "count": {
+                  "type": "integer",
+                  "default": -1,
+                  "doc": "A count."
+                },
+                "ratio": {
+                  "type": "number",
+                  "default": 0.5,
+                  "doc": "A ratio."
+                },
+                "done": {
+                  "type": "boolean",
+                  "default": false,
+                  "doc": "Done."
+                },
+                "span": {
+                  "type": "span",
+                  "doc": "When."
+                },
+                "spans": {
+                  "type": "list<span>",
+                  "default": [],
+                  "doc": "More spans."
+                },
+                "tags": {
+                  "type": "list<enum>",
+                  "values": [
+                    "a",
+                    "b"
+                  ],
+                  "default": [],
+                  "doc": "Tags."
+                }
+              }
+            }
+          },
+          "markup": {
+            "lane@1": {
+              "doc": "A lane.",
+              "props": {
+                "count": {
+                  "type": "integer",
+                  "default": -1
+                }
+              }
+            }
+          },
+          "links": {
+            "depends@1": {
+              "doc": "Waits for."
+            }
+          },
+          "lenses": {
+            "board@1": {
+              "doc": "A board.",
+              "props": {
+                "columns": {
+                  "type": "list<string>",
+                  "default": []
+                }
+              },
+              "blocks": [
+                "demo.card@1"
+              ],
+              "markup": [
+                "demo.lane@1"
+              ]
+            }
+          },
+          "decorations": {
+            "glow@1": {
+              "doc": "A glow around anything.",
+              "props": {
+                "tone": {
+                  "type": "enum",
+                  "values": [
+                    "neutral",
+                    "warning"
+                  ],
+                  "default": "neutral",
+                  "doc": "Tone."
+                }
+              }
+            },
+            "edge@1": {
+              "doc": "An edge on lanes and blocks.",
+              "appliesTo": [
+                "block",
+                "demo.lane@1"
+              ],
+              "props": {
+                "width": {
+                  "type": "integer",
+                  "role": "core",
+                  "doc": "Width."
+                }
+              }
+            },
+            "badge@1": {
+              "doc": "An image beside a page title.",
+              "appliesTo": [
+                "page"
+              ],
+              "props": {
+                "path": {
+                  "type": "string",
+                  "role": "core",
+                  "doc": "Image path."
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "action kind",
+      "op": "decode",
+      "kind": "action",
+      "type": "device.permission@1",
+      "props": {
+        "permission": "camera"
+      },
+      "expect": {
+        "ok": true,
+        "value": {
+          "permission": "camera"
+        },
+        "problems": []
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "action kind with a bad core prop",
+      "op": "decode",
+      "kind": "action",
+      "type": "device.permission@1",
+      "props": {
+        "permission": "location"
+      },
+      "expect": {
+        "ok": false,
+        "value": {},
+        "problems": [
+          {
+            "path": "/permission",
+            "code": "value"
+          }
+        ]
+      },
+      "manifests": [
+        {
+          "halyardManifest": 1,
+          "vocabulary": "device",
+          "doc": "Client-local actions for the vectors.",
+          "actions": {
+            "permission@1": {
+              "doc": "Asks the OS for a permission. Nothing leaves the client.",
+              "props": {
+                "permission": {
+                  "type": "enum",
+                  "values": [
+                    "notifications",
+                    "camera"
+                  ],
+                  "role": "core",
+                  "doc": "Which permission."
+                }
+              }
+            },
+            "settings@1": {
+              "doc": "Opens the device settings for this app. Nothing leaves the client."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

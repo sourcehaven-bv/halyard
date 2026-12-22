@@ -1,0 +1,919 @@
+{
+  "name": "optimistic",
+  "description": "Optimistic changes (spec 6.7, 4.4).",
+  "cases": [
+    {
+      "name": "move to an empty lane",
+      "op": "move",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "id": "B",
+      "target": "lane:done",
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "B",
+            "end": "B"
+          }
+        ]
+      }
+    },
+    {
+      "name": "emptied lane gets at",
+      "op": "move",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "id": "C",
+      "target": "lane:done",
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "at": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "start": "C",
+            "end": "C"
+          }
+        ]
+      }
+    },
+    {
+      "name": "move across groups",
+      "op": "move",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board?swim=priority",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "Delta"
+          }
+        ],
+        "markup": [
+          {
+            "id": "group:high",
+            "kind": "halyard.section@1",
+            "label": "High",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:high:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:high",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:high:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:high",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "group:low",
+            "kind": "halyard.section@1",
+            "label": "Low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:low",
+            "at": "C"
+          },
+          {
+            "id": "lane:low:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:low"
+          }
+        ]
+      },
+      "id": "A",
+      "target": "lane:low:done",
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board?swim=priority",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "Delta"
+          },
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha"
+          }
+        ],
+        "markup": [
+          {
+            "id": "group:high",
+            "kind": "halyard.section@1",
+            "label": "High",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "lane:high:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:high",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "group:low",
+            "kind": "halyard.section@1",
+            "label": "Low",
+            "start": "C",
+            "end": "A"
+          },
+          {
+            "id": "lane:low:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:low",
+            "at": "C"
+          },
+          {
+            "id": "lane:low:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:low",
+            "start": "A",
+            "end": "A"
+          }
+        ]
+      }
+    },
+    {
+      "name": "set a field",
+      "op": "set",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "high"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "id": "A",
+      "field": "priority",
+      "value": "low",
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      }
+    },
+    {
+      "name": "flatten round trip",
+      "op": "flatten",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board?swim=priority",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "Delta"
+          }
+        ],
+        "markup": [
+          {
+            "id": "group:high",
+            "kind": "halyard.section@1",
+            "label": "High",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:high:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:high",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:high:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:high",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "group:low",
+            "kind": "halyard.section@1",
+            "label": "Low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:low",
+            "at": "C"
+          },
+          {
+            "id": "lane:low:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:low"
+          }
+        ]
+      },
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board?swim=priority",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha"
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma"
+          },
+          {
+            "id": "D",
+            "type": "halyard.entry@1",
+            "label": "Delta"
+          }
+        ],
+        "markup": [
+          {
+            "id": "group:high",
+            "kind": "halyard.section@1",
+            "label": "High",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:high:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:high",
+            "start": "A",
+            "end": "A"
+          },
+          {
+            "id": "lane:high:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:high",
+            "at": "B"
+          },
+          {
+            "id": "lane:high:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:high",
+            "start": "B",
+            "end": "B"
+          },
+          {
+            "id": "group:low",
+            "kind": "halyard.section@1",
+            "label": "Low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "parent": "group:low",
+            "at": "C"
+          },
+          {
+            "id": "lane:low:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "parent": "group:low",
+            "start": "C",
+            "end": "D"
+          },
+          {
+            "id": "lane:low:done",
+            "kind": "halyard.section@1",
+            "label": "Done",
+            "parent": "group:low"
+          }
+        ]
+      }
+    },
+    {
+      "name": "set removes the raw value",
+      "op": "set",
+      "page": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "€ 3",
+                  "kind": "money",
+                  "raw": "3",
+                  "currency": "EUR"
+                },
+                {
+                  "field": "due",
+                  "label": "Due",
+                  "value": "3 Dec",
+                  "kind": "date",
+                  "raw": "2026-12-03"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      },
+      "id": "A",
+      "field": "priority",
+      "value": "low",
+      "expect": {
+        "halyard": "2.0",
+        "path": "/board",
+        "title": "Board",
+        "position": "p1",
+        "blocks": [
+          {
+            "id": "A",
+            "type": "halyard.entry@1",
+            "label": "Alpha",
+            "props": {
+              "fields": [
+                {
+                  "field": "priority",
+                  "label": "Priority",
+                  "value": "low"
+                },
+                {
+                  "field": "due",
+                  "label": "Due",
+                  "value": "3 Dec",
+                  "kind": "date",
+                  "raw": "2026-12-03"
+                }
+              ]
+            },
+            "class": "c1",
+            "v": {
+              "status": "s1",
+              "priority": "p1"
+            }
+          },
+          {
+            "id": "B",
+            "type": "halyard.entry@1",
+            "label": "Beta",
+            "class": "c2"
+          },
+          {
+            "id": "C",
+            "type": "halyard.entry@1",
+            "label": "Gamma",
+            "props": {
+              "text": "Some text"
+            },
+            "class": "c1"
+          }
+        ],
+        "markup": [
+          {
+            "id": "lane:todo",
+            "kind": "halyard.section@1",
+            "label": "Todo",
+            "start": "A",
+            "end": "B"
+          },
+          {
+            "id": "lane:doing",
+            "kind": "halyard.section@1",
+            "label": "Doing",
+            "start": "C",
+            "end": "C"
+          },
+          {
+            "id": "lane:done",
+            "kind": "halyard.section@1",
+            "label": "Done"
+          }
+        ]
+      }
+    }
+  ]
+}

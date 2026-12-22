@@ -1,0 +1,1140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sourcehaven.nl/halyard/2.0/halyard.schema.json",
+  "title": "Halyard core 2.0",
+  "description": "Structural schema for Halyard documents. The rules in spec/core.md that span several members (the tree, class gating, placeholders) and the props of each type (spec/manifest.md) are checked by the libraries and the test vectors, not here. Objects allow unknown members (spec 14).",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "props": {
+      "description": "Data for a type, as its manifest declares. The core reads no key inside it.",
+      "type": "object"
+    },
+    "decoration": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/typeName"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        }
+      }
+    },
+    "decor": {
+      "description": "Decorations, outermost first (spec 20). A client may always ignore one.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decoration"
+      }
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "$ref": "#/$defs/typeName"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "class": {
+          "type": "string"
+        },
+        "v": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "decor": {
+          "$ref": "#/$defs/decor"
+        },
+        "match": {
+          "type": "string",
+          "description": "Opaque. Items with equal match stand for the same thing (4.5). A client ignores one that is not 1 to 128 printable ASCII characters, or that two items on the page carry."
+        },
+        "marks": {
+          "type": "array",
+          "maxItems": 256,
+          "description": "Passages of the block's text prop (3.1).",
+          "items": {
+            "$ref": "#/$defs/mark"
+          }
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "required": [
+        "id",
+        "start",
+        "end",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Code point offset into the block's text prop."
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Code point offset, greater than start, at most the text's length."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "class": {
+          "type": "string"
+        }
+      }
+    },
+    "markup": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/typeName"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "parent": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "decor": {
+          "$ref": "#/$defs/decor"
+        },
+        "match": {
+          "type": "string",
+          "description": "Opaque. Items with equal match stand for the same thing (4.5). A client ignores one that is not 1 to 128 printable ASCII characters, or that two items on the page carry."
+        },
+        "v": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Version tokens per field. Used by forms (6.5)."
+        }
+      },
+      "dependentRequired": {
+        "start": [
+          "end"
+        ],
+        "end": [
+          "start"
+        ]
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "from",
+        "to"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/typeName"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        }
+      }
+    },
+    "selector": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "level"
+      ],
+      "properties": {
+        "level": {
+          "type": "string"
+        },
+        "target": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/selector"
+            }
+          ]
+        },
+        "field": {
+          "type": "string"
+        },
+        "gesture": {
+          "type": "string"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "scope"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "description": "A core word, such as open, submit or dismiss, or a vocabulary kind: a type name (6.1.1).",
+          "type": "string",
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
+              "$ref": "#/$defs/typeName"
+            }
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "weight": {
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "key": {
+          "type": "string"
+        },
+        "confirm": {
+          "type": "string",
+          "description": "Kind submit: a question asked before sending."
+        },
+        "touches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Kind submit."
+        },
+        "optimistic": {
+          "type": "string",
+          "description": "Kind submit."
+        },
+        "order": {
+          "description": "queue (default) or any. Unknown values read as queue.",
+          "type": "string"
+        },
+        "commit": {
+          "description": "Kind submit with form: change sends each kept change on its own, with no button (6.5.4). Absent or any other value: a button.",
+          "type": "string",
+          "examples": [
+            "change"
+          ]
+        },
+        "form": {
+          "description": "Kinds submit and open: the id of the form on the same page whose inputs the action sends. The form is the subject; the scope only places the action (6.5).",
+          "type": "string"
+        },
+        "to": {
+          "description": "Kinds open (required) and dismiss.",
+          "type": "string"
+        },
+        "submit": {
+          "description": "Not read. Servers of libraries v0.2 also write true on actions of kind submit, for v0.1 readers (6.1).",
+          "type": "boolean"
+        },
+        "intent": {
+          "description": "Kinds open and dismiss: how to open `to` (10.1). Unknown values read as drill.",
+          "type": "string",
+          "examples": [
+            "drill",
+            "task",
+            "replace"
+          ]
+        },
+        "until": {
+          "description": "Kind dismiss: the path to go back to (10.1).",
+          "type": "string"
+        },
+        "region": {
+          "description": "Kind open: the id of a region to open `to` in (10.2.3).",
+          "type": "string"
+        },
+        "prefetch": {
+          "description": "Kind open: how early the client may fetch the filled `to` (10.3). Absent or any other value: no prefetch.",
+          "examples": [
+            "intent",
+            "visible"
+          ]
+        },
+        "many": {
+          "description": "A bulk action: may be submitted with subjects (6.8). Sent only when the caps hold many@1.",
+          "type": "boolean"
+        },
+        "props": {
+          "description": "Free-form vocabulary data for a core kind; for a vocabulary kind, declared by its manifest (6.1.3).",
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "open"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "to"
+            ]
+          }
+        }
+      ]
+    },
+    "class": {
+      "type": "object",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "edit": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "drop": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "select": {
+          "description": "The group key for bulk selection (6.3, 6.8). A hint; the server does not check it.",
+          "type": "string",
+          "pattern": "^[a-z0-9._-]{1,64}$"
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "path": {
+          "description": "JSON pointer into the subject, or /values/<name> for a form input of the submitted action.",
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "required": [
+        "halyard",
+        "path",
+        "title",
+        "position",
+        "blocks"
+      ],
+      "properties": {
+        "halyard": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "path": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "facts": {
+          "description": "Short facts about the page, shown with the title (2.2). At most 4, with at most 120 code points of label and value summed (17).",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "$ref": "#/$defs/fact"
+          }
+        },
+        "position": {
+          "type": "string"
+        },
+        "lens": {
+          "$ref": "#/$defs/typeName"
+        },
+        "props": {
+          "$ref": "#/$defs/props"
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "markup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/markup"
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "classes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/class"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        },
+        "regions": {
+          "description": "The regions of this screen (10.2). At most 32 entries. An empty list: no regions.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "menu": {
+          "type": "string",
+          "description": "The path of this screen's menu page, in place of the shell's (10.6). A path that breaks the path rules counts as absent."
+        },
+        "decor": {
+          "$ref": "#/$defs/decor"
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "properties": {
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "markup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/markup"
+          }
+        },
+        "classes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/class"
+          }
+        }
+      }
+    },
+    "op": {
+      "type": "object",
+      "required": [
+        "op"
+      ],
+      "properties": {
+        "op": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "block": {
+          "$ref": "#/$defs/block"
+        },
+        "markup": {
+          "$ref": "#/$defs/markup"
+        },
+        "into": {
+          "type": "string"
+        },
+        "after": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "insert"
+              }
+            }
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "block"
+                ],
+                "not": {
+                  "required": [
+                    "markup"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "markup"
+                ],
+                "not": {
+                  "required": [
+                    "block"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "remove",
+                  "move"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id"
+            ]
+          }
+        }
+      ]
+    },
+    "edit": {
+      "type": "object",
+      "properties": {
+        "ops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/op"
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/block"
+          }
+        },
+        "markup": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/markup"
+          }
+        },
+        "classes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/class"
+          }
+        }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "string"
+        },
+        "base": {
+          "type": "string"
+        },
+        "page": {
+          "$ref": "#/$defs/page"
+        },
+        "patch": {
+          "$ref": "#/$defs/patch"
+        },
+        "reload": {
+          "type": "boolean"
+        },
+        "gone": {
+          "$ref": "#/$defs/problem"
+        },
+        "edit": {
+          "$ref": "#/$defs/edit"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "page"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "patch"
+                ]
+              },
+              {
+                "required": [
+                  "edit"
+                ]
+              },
+              {
+                "required": [
+                  "reload"
+                ]
+              },
+              {
+                "required": [
+                  "gone"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "patch"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "page"
+                ]
+              },
+              {
+                "required": [
+                  "edit"
+                ]
+              },
+              {
+                "required": [
+                  "reload"
+                ]
+              },
+              {
+                "required": [
+                  "gone"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "edit"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "page"
+                ]
+              },
+              {
+                "required": [
+                  "patch"
+                ]
+              },
+              {
+                "required": [
+                  "reload"
+                ]
+              },
+              {
+                "required": [
+                  "gone"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "reload"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "page"
+                ]
+              },
+              {
+                "required": [
+                  "patch"
+                ]
+              },
+              {
+                "required": [
+                  "edit"
+                ]
+              },
+              {
+                "required": [
+                  "gone"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "gone"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "page"
+                ]
+              },
+              {
+                "required": [
+                  "patch"
+                ]
+              },
+              {
+                "required": [
+                  "edit"
+                ]
+              },
+              {
+                "required": [
+                  "reload"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "submit": {
+      "type": "object",
+      "required": [
+        "path",
+        "position",
+        "action"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object"
+        },
+        "preconditions": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "stack": {
+          "description": "The client's screens, oldest first (10.1). A hint; a server ignores a stack it cannot use.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "intent": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "subjects": {
+          "description": "For a bulk action: the block ids, instead of subject (6.8).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true
+        },
+        "subjectPreconditions": {
+          "description": "With subjects: for each subject id, its preconditions (6.8).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "outcome"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "stored",
+            "refused"
+          ]
+        },
+        "refused": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/problem"
+          }
+        },
+        "frame": {
+          "$ref": "#/$defs/frame"
+        },
+        "to": {
+          "type": "string"
+        },
+        "focus": {
+          "type": "string"
+        },
+        "choice": {
+          "type": "object",
+          "required": [
+            "value"
+          ],
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        },
+        "intent": {
+          "description": "How to open `to` (10.1). Unknown values read as drill.",
+          "type": "string",
+          "examples": [
+            "drill",
+            "task",
+            "replace"
+          ]
+        },
+        "dismiss": {
+          "type": "boolean"
+        },
+        "until": {
+          "type": "string"
+        },
+        "notice": {
+          "description": "What the write did, for announcement and logs (7.2). Stored outcomes only.",
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "shell": {
+      "type": "object",
+      "required": [
+        "halyard",
+        "title"
+      ],
+      "properties": {
+        "halyard": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "home": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "string",
+          "description": "The path of the menu page (10.6). Absent: no menu."
+        },
+        "regions": {
+          "description": "The regions of screens whose page declares none (10.2). At most 32 entries.",
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/region"
+          }
+        },
+        "lang": {
+          "type": "string",
+          "description": "The user's interface language, a BCP 47 tag (10)."
+        },
+        "timeZone": {
+          "type": "string",
+          "description": "The user's time zone, an IANA name (10)."
+        },
+        "search": {
+          "type": "string",
+          "description": "The path of a page that finds items by text (10.5)."
+        }
+      }
+    },
+    "upload": {
+      "description": "The answer to POST {base}/upload (11.1).",
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "typeName": {
+      "description": "A type name: vocab.name@major (spec 2.1).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*\\.[a-z][a-z0-9-]*@[1-9][0-9]{0,8}$"
+    },
+    "label": {
+      "description": "Plain text. The accessible name.",
+      "type": "string"
+    },
+    "catalog": {
+      "type": "object",
+      "required": [
+        "types"
+      ],
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "block",
+                  "markup",
+                  "link",
+                  "lens",
+                  "decoration",
+                  "action",
+                  "region"
+                ]
+              },
+              "name": {
+                "$ref": "#/$defs/typeName"
+              }
+            }
+          }
+        }
+      }
+    },
+    "manifests": {
+      "type": "object",
+      "required": [
+        "manifests"
+      ],
+      "properties": {
+        "manifests": {
+          "type": "array",
+          "items": {
+            "$ref": "manifest.schema.json"
+          }
+        }
+      }
+    },
+    "region": {
+      "description": "A region: a place beside the screen where the client shows live pages (10.2.1).",
+      "type": "object",
+      "required": [
+        "id",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "description": "Unique in the list. Actions name it.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "type": {
+          "description": "A region type name in canonical form. Sent only when the caps hold it.",
+          "type": "string"
+        },
+        "path": {
+          "description": "The page the region shows when its region stack is empty. A path on the same server (10.1).",
+          "type": "string"
+        },
+        "props": {
+          "description": "Declared by the region type's manifest.",
+          "type": "object"
+        }
+      }
+    },
+    "fact": {
+      "description": "One fact about a page (17): a halyard.field without field, plus tone and action. Plain text.",
+      "type": "object",
+      "required": [
+        "label",
+        "value"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "description": "States the fact on its own, also without its label.",
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "",
+            "date",
+            "instant",
+            "number",
+            "money"
+          ]
+        },
+        "raw": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "currency": {
+          "type": "string"
+        },
+        "tone": {
+          "description": "The state the value is in, for emphasis. Default neutral.",
+          "type": "string",
+          "enum": [
+            "neutral",
+            "info",
+            "active",
+            "waiting",
+            "success",
+            "warning",
+            "danger"
+          ]
+        },
+        "action": {
+          "description": "Id of a page action of scope level page that the fact runs.",
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/page"
+}
