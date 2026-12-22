@@ -151,8 +151,8 @@ tui.ChoiceColor(r, "halyard-components.choice-colors@1", func(props map[string]a
   list the decoration only when the hook is registered.
 
 **Servers.** No core library change. halyard-components adds the
-decoration, the `choicecolor` struct and a builder. The example app sends it from
-`choicesOf` in `internal/halyardui/pages/entity_fields.go`.
+decoration, the `choicecolor` struct and a builder. An application can attach it when
+mapping choice fields to inputs.
 
 ## 6. Accessibility
 

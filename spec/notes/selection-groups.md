@@ -221,12 +221,12 @@ classes).
 - **halyard-components.** Web `BoardLens` and `TableLens`: checkbox only on
   selectable blocks, disabled for another key; multi-card drag; bar
   buttons with counts. Swift `Table.swift` the same.
-- **the example app mapper** (`internal/halyardui/pages/list*.go`, `kanban*.go`): see
+- **Example list and board mapper**: see
   below.
 
-## the example app
+## Example application
 
-**The SPA today** (`frontend/src`, branch `jv/halyard-port`):
+**Example web client**:
 
 - Only lists select several rows (`EntityList.vue`, `useListSelection.ts`).
   The board selects one card, and a drag moves one card.
@@ -245,7 +245,7 @@ classes).
 - The backend has no bulk endpoint except `POST /_assign`, which is
   partial, takes at most 100 entities and answers per entity.
 
-**The mapper** (`internal/halyardui/pages`):
+**The mapper**:
 
 - Lists: `delete`, `run:<action>` and `assign` are bulk (`list.go:575`).
   A row's class lists `delete` when allowed, every `run:` action always,

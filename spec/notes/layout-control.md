@@ -404,7 +404,7 @@ split@1                       1400 px  wide
 The same page in a 720 px inspector: the split stacks, every part is
 `medium`, the first grid gets 1 column and the second 2.
 
-### 6.2 the example app survey
+### 6.2 Example application survey
 
 A read-only pass over the example app's Vue interface (2026-12-05). Forms, lists
 and configure screens fit with small changes. Record page, document page

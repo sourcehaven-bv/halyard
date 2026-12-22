@@ -74,10 +74,16 @@ jobs:
           rm -f .archplan/model.archmodel.json
           (cd elixir && mix deps.get && mix compile)
       - name: archplan ci
-        run: >
-          archplan ci --base "origin/$BASE_REF"
-          --base-model "$RUNNER_TEMP/base/.archplan/model.archmodel.json"
-          --format github --summary archplan-summary.md --diagram-dir archplan-diagrams
+        run: |
+          # A checkout of the empty base cannot resolve the model's source
+          # files. Compare the imported model in this tree for the first PR.
+          args=()
+          if git cat-file -e "$(git merge-base "origin/$BASE_REF" HEAD):go/go.mod" 2>/dev/null; then
+            args=(--base "origin/$BASE_REF")
+          fi
+          archplan ci "${args[@]}" \
+            --base-model "$RUNNER_TEMP/base/.archplan/model.archmodel.json" \
+            --format github --summary archplan-summary.md --diagram-dir archplan-diagrams
         env:
           ARCHPLAN_CI_TRUST: "1"
           BASE_REF: main

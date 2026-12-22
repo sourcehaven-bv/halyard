@@ -17,7 +17,7 @@ The example app's web interface has parts that Halyard core 2.0 cannot express:
    **file**, or hold **Markdown**.
 
 The port needs all of them on four clients (web, iOS, macOS, terminal),
-without any the example app knowledge in the clients.
+without requiring clients to know about the application.
 
 ## 2. Terms
 

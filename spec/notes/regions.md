@@ -280,6 +280,6 @@ opens `to` as a screen. This note lands after PR halyard#8.
 - halyard-components: the region vocabulary (`sidebar@1`, `flyout@1`,
   `inspector@1`) and its web, TUI and Swift renderers. `HalyardApp.vue`
   lays out regions by renderer.
-- the example app (`internal/halyardui`, branch `jv/halyard-port`): `withSide`
+- The example server: `withSide`
   becomes `withRegions`; the shell declares `nav`, `peek` and `detail`;
   sidebar and list rows become `open` actions with `region`.
