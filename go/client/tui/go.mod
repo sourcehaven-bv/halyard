@@ -14,8 +14,8 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/rivo/uniseg v0.4.8-0.20261110175422-3a370411ca06
 	github.com/sourcehaven-bv/halyard/go v0.0.0-20261222074535-b9b65dc93a4e
-	github.com/srwiley/oksvg v0.0.0-20221011165216-be6e8873101c
-	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef
+	github.com/srwiley/oksvg v0.1.0
+	github.com/srwiley/rasterx v0.0.0-20261128041338-3ef3aeed05cd
 	golang.org/x/image v0.45.0
 )
 
