@@ -50,11 +50,10 @@ jobs:
           base="$RUNNER_TEMP/base"
           git worktree add --detach --quiet "$base" "$(git merge-base "origin/$BASE_REF" HEAD)"
           if [ ! -f "$base/go/go.mod" ]; then
-            # The initial PR starts from an empty tree. Compare its export
-            # to the imported architecture snapshot, then use main thereafter.
-            mkdir -p "$base/.archplan"
-            cp .archplan/model.archmodel.json "$base/.archplan/"
-            exit 0
+            # Re-export the original public source with the same tools.
+            # The checked-in model predates the last upstream changes.
+            git -C "$base" fetch --no-tags --depth=1 https://github.com/vloothuis-lieuwes/halyard.git 61c752b1f6f39d58b3181107b493dcdf19a3a154
+            git -C "$base" checkout --quiet --detach FETCH_HEAD
           fi
           rm -rf "$base/.archplan"
           cp -R .archplan "$base/.archplan"
