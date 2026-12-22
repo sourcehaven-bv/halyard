@@ -68,6 +68,8 @@ type submittedMsg struct {
 }
 
 // pageView is one open page.
+//
+//plimsoll:max-methods=54
 type pageView struct {
 	// rs are the app's renderers, with the states of this page's block
 	// controls.
@@ -238,6 +240,7 @@ func (r row) id() string {
 	return ""
 }
 
+//plimsoll:max-methods=230
 type model struct {
 	hideSidebar bool
 	// anchor is the last screen of the stack that is not a task, at index

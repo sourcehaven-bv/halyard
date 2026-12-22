@@ -112,7 +112,7 @@ func (m *model) render() string {
 	used := usedBy()
 	if showMain && m.width-used < mainMin {
 		if showLeft && onlyMenu && !leftFocused && (showTrail || showOver) {
-			showLeft, leftW = false, 0
+			leftW = 0
 		}
 		for _, w := range []*int{&overW, &rightW} {
 			if short := mainMin - (m.width - usedBy()); short > 0 && *w > sideMin {

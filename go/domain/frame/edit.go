@@ -181,7 +181,7 @@ func replace(out *halyard.Page, blocks []halyard.Block, markup []halyard.Markup,
 }
 
 // DiffEdit returns the frame that turns old into new for a client whose caps
-// hold [EditCap] (spec 9, 9.1): a patch when the structure is unchanged, an
+// hold [halyard.EditCap] (spec 9, 9.1): a patch when the structure is unchanged, an
 // edit when one is verified to give new, else the whole page.
 func DiffEdit(old, new *halyard.Page) *halyard.Frame {
 	f := Diff(old, new)

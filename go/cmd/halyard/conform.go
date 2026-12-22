@@ -122,6 +122,7 @@ func runConform(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+//plimsoll:max-methods=81
 type conformer struct {
 	base    string
 	hc      *http.Client

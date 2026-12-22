@@ -54,6 +54,8 @@ jobs:
             # The checked-in model predates the last upstream changes.
             git -C "$base" fetch --no-tags --depth=1 https://github.com/vloothuis-lieuwes/halyard.git 61c752b1f6f39d58b3181107b493dcdf19a3a154
             git -C "$base" checkout --quiet --detach FETCH_HEAD
+            # Keep package identity stable when comparing the same HTTP boundary.
+            find "$base/go" -type f \( -name '*.go' -o -name go.mod \) -exec sed -i 's|github.com/vloothuis-lieuwes/halyard|github.com/sourcehaven-bv/halyard|g' {} +
           fi
           rm -rf "$base/.archplan"
           cp -R .archplan "$base/.archplan"

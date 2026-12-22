@@ -4,3 +4,6 @@ dist/
 .build/
 .swiftpm/
 ts/lit/test-results/
+
+/go/cmd/halyard/halyard
+*.test

@@ -1101,7 +1101,7 @@ only when the caps hold `upload@1`. Without it, the server leaves the
 form's actions out, because `text` cannot stand in for a file.
 
 **Markdown.** `format: "markdown"` says the text of a `longtext` input is
-Markdown: CommonMark 0.31.2 (https://spec.commonmark.org/0.31.2/). A
+Markdown: CommonMark 0.31.2 (<https://spec.commonmark.org/0.31.2/>). A
 client MAY also support the GitHub Flavored Markdown tables,
 strikethrough, task lists and autolinks; a client that does not shows
 them as text. The client MAY offer a Markdown editor or a preview. An

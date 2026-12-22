@@ -12,6 +12,9 @@ import (
 
 // Resolver answers which actions apply where on one page. Build it once per
 // page with NewResolver.
+//
+//plimsoll:max-methods=45
+//plimsoll:max-exported-methods=34
 type Resolver struct {
 	p      *halyard.Page
 	root   *page.Node

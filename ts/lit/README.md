@@ -234,7 +234,7 @@ cd go && go run ./cmd/halyard-demo
 cd ts && npm ci && npm run build && cd lit && npm ci && npm run example
 ```
 
-Open http://localhost:5173. Vite proxies `/halyard` to the demo server.
+Open <http://localhost:5173>. Vite proxies `/halyard` to the demo server.
 `npm run example:build` and `npm run example:preview` serve the built app
 with its policy.
 

@@ -31,6 +31,8 @@ type choice struct{ Value, Label string }
 // input is one input as a form draws it: the props of an input block
 // (spec 6.5) with its label, as the server sent them, or an input the app
 // asks for itself.
+//
+//plimsoll:max-fields=22
 type input struct {
 	Name, Label, Type, Help string
 	// Headed: the form's heading shows the same label, so the input does

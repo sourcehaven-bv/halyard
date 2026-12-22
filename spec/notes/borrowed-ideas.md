@@ -10,14 +10,14 @@ costs, and what we recommend.
 Sources:
 
 - SAP Common vocabulary, `SideEffects`:
-  https://github.com/SAP/odata-vocabularies/blob/main/vocabularies/Common.md
+  <https://github.com/SAP/odata-vocabularies/blob/main/vocabularies/Common.md>
 - OData Core vocabulary, `OperationAvailable`:
-  https://github.com/oasis-tcs/odata-vocabularies/blob/main/vocabularies/Org.OData.Core.V1.md
+  <https://github.com/oasis-tcs/odata-vocabularies/blob/main/vocabularies/Org.OData.Core.V1.md>
 - Teams up-to-date views (Adaptive Cards `refresh`):
-  https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/up-to-date-views
+  <https://learn.microsoft.com/en-us/microsoftteams/platform/task-modules-and-cards/cards/universal-actions-for-adaptive-cards/up-to-date-views>
 - Slack `views.update` and `chat.postMessage`:
-  https://docs.slack.dev/reference/methods/views.update
-- Siren: https://github.com/kevinswiber/siren
+  <https://docs.slack.dev/reference/methods/views.update>
+- Siren: <https://github.com/kevinswiber/siren>
 
 The Adaptive Cards schema explorer and the Bluesky rich text guide did not
 load. The points on Adaptive Cards `fallback` and `requires`, and on AT

@@ -8,7 +8,7 @@ import (
 )
 
 // RoleRule checks the actions available on a page before generation filters.
-// Credentials come from Clients[Actor]. A rule never grants permission.
+// Credentials come from the client at the Actor index. A rule never grants permission.
 type RoleRule struct {
 	Role   string `json:"role"`
 	Actor  int    `json:"actor"`

@@ -30,6 +30,8 @@ type InputGenerator func(*rand.Rand, *h.Page, action.FormInput) (any, bool)
 type SubmitGenerator func(*rand.Rand, *h.Page, Step) h.SubmitValues
 
 // Config is reusable. All actors start at Start (default Home).
+//
+//plimsoll:max-fields=21
 type Config struct {
 	// RecordJourney retains the portable transcript in Report.
 	RecordJourney bool

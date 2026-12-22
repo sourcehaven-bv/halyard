@@ -7,7 +7,7 @@ on every type, struct and member (manifest 2). 5 (live hints) is open.
 
 ## Question
 
-A2UI v1.0 (https://a2ui.org/specification/v1.0-a2ui/) is the nearest
+A2UI v1.0 (<https://a2ui.org/specification/v1.0-a2ui/>) is the nearest
 active system to Halyard. Which of its concepts, reshaped to fit Halyard's
 model, would improve Halyard?
 
