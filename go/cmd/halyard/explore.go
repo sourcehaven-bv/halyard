@@ -101,6 +101,7 @@ func runExplore(cmd string, args []string, stdout, stderr io.Writer) int {
 	var restore func(context.Context) error
 	if *reset != "" {
 		restore = func(ctx context.Context) error {
+			// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command -- a command from the user's own flags
 			proc := exec.CommandContext(ctx, *reset)
 			proc.Stderr = stderr
 			return proc.Run()
@@ -124,6 +125,7 @@ func runExplore(cmd string, args []string, stdout, stderr io.Writer) int {
 				if e != nil {
 					return "", e
 				}
+				// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command -- a command from the user's own flags
 				cmd := exec.CommandContext(ctx, *checker)
 				cmd.Stdin = bytes.NewReader(data)
 				cmd.Stderr = stderr
@@ -146,6 +148,7 @@ func runExplore(cmd string, args []string, stdout, stderr io.Writer) int {
 	}
 	if *feedback != "" {
 		cfg.Feedback = func(ctx context.Context) ([]string, error) {
+			// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command -- a command from the user's own flags
 			proc := exec.CommandContext(ctx, *feedback)
 			proc.Stderr = stderr
 			data, err := proc.Output()
