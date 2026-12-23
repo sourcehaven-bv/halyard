@@ -783,7 +783,8 @@ func TestSharedSessionJourneys(t *testing.T) {
 		g.answer("prio/A", func(*halyard.Submit) (*halyard.Outcome, error) { return fixture.Answer, nil })
 		s, p := loaded(t, g, QueueOptions{})
 		submitted := submitAsync(s, t.Context(), &p.Actions[0], Performance{Subject: "A", Field: "priority", Values: map[string]any{"value": fixture.Value}})
-		waitFor(t, func() bool { return len(g.sentKeys()) == 1 })
+		// The submit can be sent before the session counts it as pending.
+		waitFor(t, func() bool { return len(g.sentKeys()) == 1 && s.Snapshot().Pending == 1 })
 		for _, step := range journey {
 			switch step.Event {
 			case "submit":
