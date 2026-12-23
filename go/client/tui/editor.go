@@ -331,6 +331,7 @@ func (m *model) externalEdit(f *form, fd *field) tea.Cmd {
 	m.tempDirs = append(m.tempDirs, dir)
 	before := fd.area.Value()
 	start := time.Now()
+	// nosemgrep: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command -- the user's own $EDITOR
 	c := exec.Command(args[0], append(args[1:], path)...)
 	m.leaveTerminal()
 	return runEditor(c, func(err error) tea.Msg {
