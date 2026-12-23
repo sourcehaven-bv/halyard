@@ -10,9 +10,9 @@ import (
 	"golang.org/x/image/vector"
 )
 
-// scanner fills paths on dst. The scanner of rasterx goes over the whole
-// image for each path; this one keeps the points of a path and goes over
-// its bounds only.
+// scanner fills paths on dst. It keeps the points of a path and goes over
+// its bounds only. The scanner of rasterx does so too, but it is less exact
+// for a small shape in a large image; see fixedSize.
 type scanner struct {
 	dst    *image.RGBA
 	r      vector.Rasterizer

@@ -3,14 +3,14 @@ package picture
 import (
 	"bytes"
 	"fmt"
+	"image"
+	"image/draw"
 	"image/png"
 	"math"
 	"math/rand"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/srwiley/rasterx"
 )
 
 const scanFigure = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200"><defs>
@@ -30,9 +30,32 @@ const scanFigure = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200
 <path d="M-60 190L460 170L420 260z" fill="#8a2" fill-opacity=".5"/><circle cx="395" cy="120" r="40" stroke="#555" fill="none" stroke-width="7"/>
 <path d="M320 90h40v40h-40zM330 100v20h20v-20z" fill="#407"/></svg>`
 
-// The scanner gives the image of the one of rasterx, which goes over the
-// whole image for each path.
-func TestScannerAsRasterx(t *testing.T) {
+// wholeScanner counts each path over the whole image. In a large image,
+// package vector then uses floating point.
+type wholeScanner struct{ *scanner }
+
+func (s wholeScanner) Draw() {
+	bounds := s.dst.Bounds()
+	s.r.Reset(bounds.Dx(), bounds.Dy())
+	for _, p := range s.points {
+		if p.start {
+			s.r.MoveTo(p.x, p.y)
+		} else {
+			s.r.LineTo(p.x, p.y)
+		}
+	}
+	mask := image.NewAlpha(bounds)
+	s.r.Draw(mask, bounds, image.Opaque, image.Point{})
+	box := bounds
+	if !s.clip.Empty() {
+		box = box.Intersect(s.clip)
+	}
+	draw.DrawMask(s.dst, box, s.src, box.Min, mask, box.Min, draw.Over)
+}
+
+// The scanner gives the image of one that goes over the whole image for
+// each path.
+func TestScannerAsWhole(t *testing.T) {
 	figures := []string{scanFigure}
 	rnd := rand.New(rand.NewSource(1))
 	for range 6 {
@@ -56,9 +79,9 @@ func TestScannerAsRasterx(t *testing.T) {
 				t.Fatal(err)
 			}
 			got, want := white(w, w/2), white(w, w/2)
-			end := time.Now().Add(time.Hour) // the one of rasterx is slow
+			end := time.Now().Add(time.Hour) // the whole one is slow
 			p.svg.drawOn(got, newScanner(got), true, end)
-			p.svg.drawOn(want, rasterx.NewScannerGV(w, w/2, want, want.Bounds()), true, end)
+			p.svg.drawOn(want, wholeScanner{newScanner(want)}, true, end)
 			most, at := 0.0, 0
 			for j := range got.Pix {
 				if d := math.Abs(float64(got.Pix[j]) - float64(want.Pix[j])); d > most {
