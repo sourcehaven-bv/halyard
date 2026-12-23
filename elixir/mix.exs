@@ -28,7 +28,8 @@ defmodule Halyard.MixProject do
     [
       {:plug, "~> 1.15", optional: true},
       {:phoenix_pubsub, "~> 2.1", optional: true},
-      {:bandit, "~> 1.5", only: :test}
+      {:bandit, "~> 1.5", only: :test},
+      {:sobelow, "~> 0.20", only: :dev, runtime: false}
     ]
   end
 end

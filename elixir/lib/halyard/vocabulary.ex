@@ -84,6 +84,8 @@ defmodule Halyard.Vocabulary do
     end
   end
 
+  # Compile time only: the developer names the manifest in their code.
+  # sobelow_skip ["Traversal.FileModule"]
   defp load!(path, rel, shown, caller) do
     data =
       case File.read(path) do
@@ -381,6 +383,8 @@ defmodule Halyard.Vocabulary do
   defp label(%{kind: nil, name: name}), do: "struct #{name}"
   defp label(%{kind: kind, name: name}), do: "#{kind} #{name}"
 
+  # Compile time only: the names come from the developer's manifest.
+  # sobelow_skip ["DOS.StringToAtom"]
   defp check_names!(records, shown, caller) do
     problems =
       case Enum.flat_map(records, &length_problems/1) do
@@ -442,6 +446,8 @@ defmodule Halyard.Vocabulary do
     end)
   end
 
+  # Compile time only: the names come from the developer's manifest.
+  # sobelow_skip ["DOS.StringToAtom", "DOS.ModuleConcat"]
   defp existing_problems(records, caller) do
     for r <- records,
         mod = String.to_atom(r.module),
@@ -543,6 +549,8 @@ defmodule Halyard.Vocabulary do
     end
   end
 
+  # Compile time only: the names come from the developer's manifest.
+  # sobelow_skip ["DOS.StringToAtom"]
   defp member(m, root, name, mem) do
     {:ok, {list, base}} = MemberType.parse(mem.type)
 
@@ -594,6 +602,8 @@ defmodule Halyard.Vocabulary do
     end
   end
 
+  # Compile time only: the names come from the developer's manifest.
+  # sobelow_skip ["DOS.ModuleConcat"]
   defp struct_module(m, root, base) do
     {:ok, _, qualified} = Manifest.struct_def(m, base)
     [voc, name] = String.split(qualified, ".", parts: 2)

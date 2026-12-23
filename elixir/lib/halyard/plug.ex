@@ -747,6 +747,8 @@ if Code.ensure_loaded?(Plug) do
       end
     end
 
+    # The path is the one upload_file made.
+    # sobelow_skip ["Traversal.FileModule"]
     defp provide_upload(conn, o, %{path: path} = f) do
       call_provider(o, :upload, [conn, f.name, f.content_type, path, f.size])
     after
@@ -756,7 +758,9 @@ if Code.ensure_loaded?(Plug) do
     # The body is streamed: the first part must be the file part, and no
     # part may follow it (spec 11.1). The file goes to a temporary file,
     # cut off at :max_upload. Nothing else is buffered, so a body of many
-    # small parts costs one part's headers.
+    # small parts costs one part's headers. The path is the server's
+    # directory and a random id; the client's file name is not in it.
+    # sobelow_skip ["Traversal.FileModule"]
     defp upload_file(%Plug.Conn{body_params: %Plug.Conn.Unfetched{}} = conn, o) do
       with {:ok, headers, conn} <- part_headers(conn),
            {:ok, name} <- file_part(headers) do
@@ -818,6 +822,8 @@ if Code.ensure_loaded?(Plug) do
     defp file_name(%{"filename" => name}), do: name
     defp file_name(_), do: nil
 
+    # The path is the one upload_file made.
+    # sobelow_skip ["Traversal.FileModule"]
     defp write_part(conn, path, max) do
       File.open(path, [:write, :binary, :exclusive], fn file ->
         copy_part(conn, file, 0, max)

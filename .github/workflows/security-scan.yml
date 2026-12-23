@@ -1,9 +1,10 @@
 # Manual run: gh workflow run security-scan.yml
 name: Scheduled security scan
 
-# Weekly secret scanning over the full history (gitleaks), SAST (semgrep),
-# dependency CVE checks for Go, npm and Hex (osv-scanner) and reachable Go
-# vulnerabilities (govulncheck). Adapted from rela-sail's security-scan.yml.
+# Weekly secret scanning over the full history (gitleaks), SAST (semgrep, and
+# sobelow for Elixir), dependency CVE checks for Go, npm and Hex (osv-scanner)
+# and reachable Go vulnerabilities (govulncheck). Adapted from rela-sail's
+# security-scan.yml.
 #
 # Scheduled, not on pull_request: a finding in code that is already merged
 # is not a defect of the PR in flight, so it must not block it.
@@ -19,6 +20,7 @@ name: Scheduled security scan
 # False positives:
 #   gitleaks     .gitleaksignore (fingerprints)
 #   semgrep      `nosemgrep` comment, or SEMGREP_EXCLUDE_RULES below
+#   sobelow      `sobelow_skip` comment above the function
 #   osv-scanner  osv-scanner.toml ([[IgnoredVulns]] with reason)
 
 on:
@@ -89,6 +91,21 @@ jobs:
           osv-scanner scan source -r --format sarif --output-file osv-scanner.sarif . || [ $? -eq 1 ]
           osv-scanner scan source -r --format markdown --output-file osv-scanner.md . || [ $? -eq 1 ]
 
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          otp-version: "29"
+          elixir-version: "1.20"
+
+      # --strict fails the step when a file cannot be scanned. Sobelow writes
+      # paths relative to elixir/; code scanning needs them from the root.
+      - name: sobelow (SAST for Elixir, every confidence level)
+        working-directory: elixir
+        run: |
+          mix deps.get --check-locked
+          mix sobelow --no-router --private --skip --strict --format sarif --out "$RUNNER_TEMP/sobelow.sarif"
+          jq '(.runs[].results[].locations[].physicalLocation.artifactLocation.uri) |= "elixir/" + .' \
+            "$RUNNER_TEMP/sobelow.sarif" > ../sobelow.sarif
+
       - name: Upload gitleaks to code scanning
         if: always() && hashFiles('gitleaks.sarif') != ''
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
@@ -102,6 +119,13 @@ jobs:
         with:
           sarif_file: semgrep.sarif
           category: semgrep
+
+      - name: Upload sobelow to code scanning
+        if: always() && hashFiles('sobelow.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: sobelow.sarif
+          category: sobelow
 
       - name: Upload osv-scanner to code scanning
         if: always() && hashFiles('osv-scanner.sarif') != ''
@@ -167,6 +191,7 @@ jobs:
 
           report gitleaks gitleaks.sarif
           report semgrep semgrep.sarif
+          report sobelow sobelow.sarif
           osv_details=""
           if [ -f osv-scanner.md ]; then
             osv_details="<details><summary>osv-scanner output</summary>
