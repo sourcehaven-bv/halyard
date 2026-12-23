@@ -13,7 +13,8 @@ name: Scheduled security scan
 # with write access can see. The tracking issue per tool ("Security scan:
 # <tool> findings") carries counts and links only, except for osv-scanner,
 # whose advisories are public anyway. Later runs update the issue; the first
-# clean run closes it. A govulncheck finding fails its job.
+# clean run closes it. govulncheck opens no issue: it fails its job, whose
+# public log holds only a count per module.
 #
 # False positives:
 #   gitleaks     .gitleaksignore (fingerprints)
@@ -179,6 +180,9 @@ jobs:
   govulncheck:
     name: govulncheck
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -194,11 +198,29 @@ jobs:
       - name: Install govulncheck
         run: go install "golang.org/x/vuln/cmd/govulncheck@$GOVULNCHECK_VERSION"
 
-      - name: Run govulncheck (fails on a reachable vulnerability)
+      # In SARIF mode govulncheck exits 0 on findings. Level "error" is a
+      # vulnerability that the code calls. File names are relative to the module.
+      # Not -C: it takes the Go version from the calling directory.
+      - name: Run govulncheck
         run: |
-          status=0
+          mkdir govulncheck
+          total=0
           for module in go go/client/tui; do
-            echo "== $module"
-            govulncheck -C "$module" ./... || status=1
+            (cd "$module" && govulncheck -format sarif ./...) > "$RUNNER_TEMP/out.sarif"
+            jq --arg m "$module" '
+              .runs[].automationDetails.id = "govulncheck/\($m)/"
+              | (.. | objects | select(.uriBaseId? == "%SRCROOT%") | .uri) |= "\($m)/\(.)"
+            ' "$RUNNER_TEMP/out.sarif" > "govulncheck/${module//\//-}.sarif"
+            count=$(jq '[.runs[].results[]? | select(.level == "error")] | length' "$RUNNER_TEMP/out.sarif")
+            echo "$module: $count reachable vulnerabilities" | tee -a "$GITHUB_STEP_SUMMARY"
+            total=$((total + count))
           done
-          exit $status
+          echo "TOTAL=$total" >> "$GITHUB_ENV"
+
+      - name: Upload govulncheck to code scanning
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: govulncheck
+
+      - name: Fail on a reachable vulnerability
+        run: test "$TOTAL" -eq 0
