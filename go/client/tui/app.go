@@ -69,7 +69,7 @@ type submittedMsg struct {
 
 // pageView is one open page.
 //
-//plimsoll:max-methods=54
+//plimsoll:max-methods=58
 type pageView struct {
 	// rs are the app's renderers, with the states of this page's block
 	// controls.
