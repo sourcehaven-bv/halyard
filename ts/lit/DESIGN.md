@@ -263,6 +263,8 @@ The client follows spec 10.1 and lists `nav@1` and `edit@1` in its caps.
   instant. Only the visible screens watch their stream. Each screen is
   rendered keyed by its entry, so an element that holds state (a draft, an
   open tab) never carries it to another screen.
+- A change to another page runs in a view transition, and each entry keeps
+  its scroll position. See `spec/design/page-transitions.md`.
 
 ## 5. Threat model
 

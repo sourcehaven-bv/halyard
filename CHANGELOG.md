@@ -3,6 +3,19 @@
 ## v0.2.0 (unreleased)
 
 Breaking for libraries v0.1.x (Go, TypeScript, Elixir).
+- Lit: a change to another page is a short view transition. An item that
+  stands for the same thing on both pages (`match`, core 4.5) moves to its new
+  place. `data-hy-pair` on an element in an item moves only that part, such
+  as a picture. `--hy-turn` and `--hy-turn-move` set the durations. There is
+  no motion with reduced motion or without browser support.
+- Lit: each page keeps its own scroll position. A new page starts at the top,
+  and going back returns to the old place, also after a reload. A page that
+  replaces another in place keeps the position. The app sets
+  `history.scrollRestoration` while it runs.
+- Swift: a row shows one control at its trailing edge: a menu when it has
+  more actions than the one a tap runs, else the arrow of a row that opens a
+  page. The menu is quieter, with a touch target of 44 points on iOS. The
+  control is centred on a row that opens a page.
 - Lit: a menu lens may ask for its menu page to go in a bar at the top of a
   wide window (`LensOptions.placement`, `MenuPlacement`). `Host` gains
   `menuPlacement()`, so a custom `Host` must add it.

@@ -47,6 +47,7 @@ import { PageContext, type ScreenHost } from "./context.js";
 import { boundedFetch, checkBase } from "./fetch.js";
 import { fileTransport, type FileTransport } from "./files.js";
 import { keyActions, moveFocus } from "./keys.js";
+import { canTurn, Turn } from "./turn.js";
 import { drawn, FOCUSABLE, focusTarget, itemElement, markItems } from "./items.js";
 import { onQuoteChange, quotes } from "./quote.js";
 import { Navigator, type Entry, type Routing } from "./navigator.js";
@@ -76,6 +77,10 @@ const NOTICE_MS = 8000;
 
 /** Screens kept with their session, from the top of the stack. Deeper screens fetch their page again when revealed. */
 const KEEP_SCREENS = 8;
+/** How many scroll positions the app keeps, so a long visit stays small. */
+const MAX_SCROLLS = 100;
+/** How long scrolling must be still before its position is saved. Browsers limit how often a page may write its history. */
+const SCROLL_SAVE_MS = 200;
 
 /** Milliseconds before the progress bar and a loading placeholder show, so quick loads show nothing. */
 const PROGRESS_MS = 200;
@@ -348,6 +353,14 @@ export class HalyardAppElement extends LitElement {
    * takes their place loads (spec 10.1, 10.2.4).
    */
   private lastBase: ScreenState | null = null;
+  /** The transition that runs from one page to another. */
+  private turn: Turn | null = null;
+  /** The browser animated the step to the current entry, so the app does not. */
+  private stepAnimated = false;
+  /** Where the window was scrolled to, by the key of the stack entry on view. */
+  private readonly scrolls = new Map<string, number>();
+  /** The scroll position of the page under a menu view that navigation closed. */
+  private underMenu: number | null = null;
   private lastTask: ScreenState | null = null;
   private taskTrigger: { screen: string; action: string } | null = null;
   private progressTimer: ReturnType<typeof setTimeout> | null = null;
@@ -408,6 +421,16 @@ export class HalyardAppElement extends LitElement {
     e.returnValue = "";
   };
   private readonly onKey = (e: KeyboardEvent): void => this.key(e);
+  private scrollTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Saves the scroll positions for a reload once scrolling stops: a browser drops what a page saves while it closes. */
+  private readonly onScroll = (): void => {
+    clearTimeout(this.scrollTimer);
+    this.scrollTimer = setTimeout(() => {
+      if (!this.lastBase) return;
+      this.keepScroll(this.lastBase, this.menuView?.scroll ?? window.scrollY);
+      this.nav?.saveScrolls(this.scrolls);
+    }, SCROLL_SAVE_MS);
+  };
   /** The openers of the pages of each overlay region's stack, by region id and stack index (spec 10.2.3). */
   private readonly openers = new Map<string, (Opener | null)[]>();
   /** The control and click count of the click or key being handled, to record an opener. */
@@ -443,6 +466,7 @@ export class HalyardAppElement extends LitElement {
     document.addEventListener("keydown", this.closeMenus);
     document.addEventListener("keydown", this.onKey);
     for (const t of POINTER_EVENTS) document.addEventListener(t, this.onPointer, true);
+    window.addEventListener("scroll", this.onScroll, { passive: true });
     document.addEventListener("visibilitychange", this.onVisibility);
     window.addEventListener("beforeunload", this.onBeforeUnload);
     quotes.connect();
@@ -465,6 +489,7 @@ export class HalyardAppElement extends LitElement {
     document.removeEventListener("keydown", this.closeMenus);
     document.removeEventListener("keydown", this.onKey);
     for (const t of POINTER_EVENTS) document.removeEventListener(t, this.onPointer, true);
+    window.removeEventListener("scroll", this.onScroll);
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("beforeunload", this.onBeforeUnload);
     this.stop();
@@ -491,13 +516,105 @@ export class HalyardAppElement extends LitElement {
     return pages;
   }
 
+  /** The screen that the next update draws in the place of another, when both have a page. */
+  private swap(): { from: ScreenState; to: ScreenState } | null {
+    const from = this.lastBase;
+    const key = this.nav && this.shell && !this.failure ? this.visible()[0] : undefined;
+    const to = key ? this.screens.get(key) : undefined;
+    // A screen that replaced another in place has the same view.
+    if (!from || !to || from.view === to.view || to.entry.intent === "task" || !ready(to.ctx)) return null;
+    return { from, to };
+  }
+
+  /**
+   * Draws the change to another page in a view transition. The promise
+   * resolves once it is drawn. Any other update runs as usual.
+   */
+  protected override scheduleUpdate(): void | Promise<unknown> {
+    const swap = this.swap();
+    if (!swap) return super.scheduleUpdate();
+    this.turn?.end();
+    this.turn = null;
+    const { from, to } = swap;
+    const old = from.ctx.session;
+    const next = to.ctx.session;
+    const shown = (s: PageSession): boolean => !!s.page && !s.gone && !s.streamError;
+    const root = this.screenRoot(from.entry.key);
+    if (this.stepAnimated || !root || !shown(old) || !shown(next) || !canTurn(this)) return super.scheduleUpdate();
+    const turn = new Turn({
+      from: root,
+      old: old.page!,
+      next: next.page!,
+      moves: !this.placed("overlay").length,
+      draw: () => {
+        super.scheduleUpdate();
+        // The page may have changed again before the browser called back.
+        return this.lastBase === to ? this.screenRoot(to.entry.key) : null;
+      },
+      free: () => this.freeArea(),
+    });
+    this.turn = turn;
+    return turn.drawn;
+  }
+
+  private screenRoot(key: string): HTMLElement | null {
+    return this.querySelector(`:scope > .hy-app > .hy-main-area > [data-hy-screen="${CSS.escape(key)}"]`);
+  }
+
+  /** The window without the bars that stay on view. */
+  private freeArea(): { top: number; bottom: number } {
+    const bars = [...this.querySelectorAll(":scope > .hy-app > .hy-appbar, :scope > .hy-app > .hy-main-area > .hy-screen > .hy-header:not(.hy-header-narrow), .hy-header-narrow > .hy-bar")];
+    const tabs = this.querySelector(":scope > .hy-app > .hy-tabbar");
+    return {
+      top: Math.max(0, ...bars.map((b) => b.getBoundingClientRect().bottom)),
+      bottom: tabs ? tabs.getBoundingClientRect().top : window.innerHeight,
+    };
+  }
+
+  /** Keeps the position of the page that left, and puts the new page where it was, or at the top of the app. */
+  private placeScroll(from: ScreenState, to: ScreenState, at: number): void {
+    this.keepScroll(from, at);
+    this.scrollPage(to, this.scrolls.get(to.entry.key) ?? Math.min(at, this.getBoundingClientRect().top + window.scrollY));
+    this.onScroll();
+  }
+
+  private keepScroll(s: ScreenState, at: number): void {
+    this.scrolls.delete(s.entry.key);
+    this.scrolls.set(s.entry.key, at);
+    if (this.scrolls.size > MAX_SCROLLS) this.scrolls.delete(this.scrolls.keys().next().value!);
+  }
+
+  /** Scrolls the window to top, which belongs to screen to. */
+  private scrollPage(to: ScreenState, top: number): void {
+    window.scrollTo?.({ top, behavior: "instant" });
+    const reached = window.scrollY;
+    const root = this.screenRoot(to.entry.key);
+    if (!root || reached >= top - 1) return;
+    // The page is still too short: components may draw later. A user who scrolled meanwhile keeps their place.
+    void drawn(root).catch(() => {}).then(() => {
+      if (this.lastBase === to && window.scrollY === reached) window.scrollTo?.({ top, behavior: "instant" });
+    });
+  }
+
   protected override update(changed: PropertyValues<this>): void {
+    const swap = this.swap();
+    const first = !this.lastBase;
+    const under = this.underMenu;
+    this.underMenu = null;
+    const at = under ?? window.scrollY;
     // Detached scroll containers report zero. Read before Lit replaces them.
     const positions = new Map<PageSession, { el: HTMLElement; top: number }>();
     for (const [session, el] of this.overlayScrollers()) {
       if (el.scrollTop) positions.set(session, { el, top: el.scrollTop });
     }
     super.update(changed);
+    if (swap && this.lastBase === swap.to) this.placeScroll(swap.from, swap.to, at);
+    else if (first && this.lastBase) {
+      // The first page after a reload returns to where it was.
+      const s = this.lastBase as ScreenState;
+      const top = this.scrolls.get(s.entry.key);
+      if (top) this.scrollPage(s, top);
+    } else if (under !== null) window.scrollTo?.({ top: under, behavior: "instant" });
     this.animateOverlayExit();
     if (positions.size) {
       for (const [session, el] of this.overlayScrollers()) {
@@ -570,6 +687,7 @@ export class HalyardAppElement extends LitElement {
       this.querySelector<HTMLDialogElement>(":scope > .hy-app > main > dialog.hy-task[open]")?.close();
     }
     if (changed.has("renderers")) this.addStylesheets();
+    if (changed.has("token")) this.turn?.end();
     // The client reads the token for every request, so a new token needs no restart.
     if (
       changed.has("server") ||
@@ -585,6 +703,11 @@ export class HalyardAppElement extends LitElement {
   }
 
   private stop(): void {
+    this.turn?.end();
+    this.turn = null;
+    this.scrolls.clear();
+    clearTimeout(this.scrollTimer);
+    this.underMenu = null;
     this.leave = null;
     this.generation++;
     this.unsubscribe?.();
@@ -678,6 +801,7 @@ export class HalyardAppElement extends LitElement {
     this.reportMenu("shell", menuPathProblems(shell));
     this.syncMenu(menuOf(shell, null));
     nav.start(shell.home ?? "/");
+    for (const [key, at] of nav.scrolls) this.scrolls.set(key, at);
   }
 
   /** Writes in l, and marks the element with its language or else the host's. */
@@ -721,6 +845,7 @@ export class HalyardAppElement extends LitElement {
         if (button && screen && action && this.contains(button) && screen === this.visible()[0])
           this.taskTrigger = { screen, action };
       }
+      if (this.menuView) this.underMenu = this.menuView.scroll;
       this.menuView = null;
       if (this.anchor?.key !== nav.stack.findLast(e => e.intent !== "task")?.key) this.sheet = null;
     }
@@ -751,6 +876,7 @@ export class HalyardAppElement extends LitElement {
     // A task keeps its underlying screen visible and watched. When that
     // screen becomes current again only a live stream can replace a fetch.
     const revealed = nav.current?.key !== this.currentKey ? nav.current?.key : undefined;
+    if (nav.current?.key !== this.currentKey) this.stepAnimated = nav.animated;
     this.currentKey = nav.current?.key;
     const visible = new Set(this.visible());
     nav.stack.forEach((e, i) => {
@@ -1699,6 +1825,8 @@ export class HalyardAppElement extends LitElement {
       this.trackProgress(!!this.client && !this.failure);
       return;
     }
+    // The picture of a page or region must not outlive the right to read it.
+    if ([this.lastBase, ...this.regionViews.values()].some((v) => v?.ctx.session.gone)) this.turn?.end();
     const loading = !s.ctx.session.page && !s.ctx.session.gone;
     const sending = s.ctx.sending > 0 || [...this.regionViews.values()].some((v) => v.ctx.sending > 0);
     this.trackProgress(loading || sending, loading ? PROGRESS_MS : SUBMIT_PROGRESS_MS);
@@ -2208,6 +2336,13 @@ export class HalyardAppElement extends LitElement {
    * it notes the control of a click or key, for the opener of a page.
    */
   private pointer(e: PointerEvent | MouseEvent | KeyboardEvent): void {
+    if (this.turn?.waiting && e.type !== "keydown" && e.composedPath().includes(this)) {
+      // The page on view is on its way out, so nothing on it takes input.
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    if (e.type === "pointerdown") this.turn?.end();
     if (e.type === "keydown" || (e.type === "click" && Date.now() >= this.swallowClick && !this.outside?.up)) {
       const target = e.target instanceof Element ? e.target : null;
       const control = e.type === "click" ? target?.closest<HTMLElement>(FOCUSABLE) ?? null : null;
