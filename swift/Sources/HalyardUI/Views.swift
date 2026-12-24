@@ -5,6 +5,8 @@ import SwiftUI
 /// placeholder, inside its decorations, with its actions.
 struct BlockRow: View {
     let block: Block
+    /// Whether other cells stand beside the row, so nothing may reach over its edge.
+    var beside = false
     @Environment(PageContext.self) private var context
     /// VoiceOver focus, which comes back to the row after an overlay page its action opened closed.
     @AccessibilityFocusState private var spoken: Bool
@@ -18,13 +20,19 @@ struct BlockRow: View {
         let primary = primaryOpen(actions)
         // The row itself opens the primary action, so the menu leaves it out.
         let more = actions.filter { $0.id != primary?.id }
-        HStack(alignment: .top) {
+        // The control of a row that opens a page is centred, as in a system list. Other blocks may be long, so it stays at their first line.
+        HStack(alignment: primary == nil ? .top : .center) {
             BlockContent(block: block)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .modifier(PrimaryTap(block: block.id, primary: primary))
-            if !more.isEmpty || !marks.isEmpty { ActionMenu(actions: more, subject: block.id, marks: marks) }
-            if primary != nil {
+            switch RowControl(more: more, marks: marks, opens: primary != nil) {
+            case .menu:
+                RowActionMenu(actions: more, subject: block.id, marks: marks, beside: beside)
+            case .arrow:
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            case nil:
+                EmptyView()
             }
         }
         .modifier(MoveSource(key: context.keys.blocks[block.id]))
@@ -39,6 +47,23 @@ struct BlockRow: View {
         .id(block.id)
     }
 
+}
+
+/// The one control at the trailing edge of a row. The menu goes before the
+/// arrow: a tap on the row opens its page with or without an arrow, while
+/// the menu may be the only visible way to its actions.
+enum RowControl: Equatable {
+    case menu, arrow
+
+    init?(more: [Action], marks: [Mark], opens: Bool) {
+        if !more.isEmpty || !marks.isEmpty {
+            self = .menu
+        } else if opens {
+            self = .arrow
+        } else {
+            return nil
+        }
+    }
 }
 
 /// The context menu of a block row. A block that draws its own controls has none.
@@ -71,6 +96,7 @@ private struct PrimaryTap: ViewModifier {
             content
                 .contentShape(Rectangle())
                 .onTapGesture { context.perform(primary, subject: block) }
+                .accessibilityAddTraits(.isButton)
                 .modifier(PrefetchIntent(
                     path: { context.prefetchPath(primary, subject: block) },
                     intent: context.hooks.intent, leave: context.hooks.leave))
@@ -217,6 +243,44 @@ public struct ActionMenu: View {
             Image(systemName: "ellipsis.circle").accessibilityLabel(s(.actions))
         }
         .buttonStyle(.borderless)
+    }
+}
+
+/// The menu of a row. It is quieter than `ActionMenu`, since a list repeats
+/// it on every row, and its touch target does not make the row taller.
+struct RowActionMenu: View {
+    @Environment(\.halyardStrings) private var s
+    let actions: [Action]
+    let subject: ID
+    let marks: [Mark]
+    var beside = false
+
+    var body: some View {
+        Menu {
+            ActionButtons(actions: actions, subject: subject, marks: marks)
+        } label: {
+            Image(systemName: "ellipsis")
+                .fontWeight(.semibold)
+                // Not .secondary: in a button that is a shade of the tint.
+                .foregroundStyle(Color.secondary)
+                .accessibilityLabel(s(.actions))
+                #if os(iOS)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+                #endif
+        }
+        .buttonStyle(.borderless)
+        .menuIndicator(.hidden)
+        #if os(macOS)
+        // A borderless menu draws its label in the tint, whatever the label's own colour.
+        .tint(Color.secondary)
+        .fixedSize()
+        #else
+        // The dots, not their target, line up with the first line and the edge.
+        .padding(.vertical, -11)
+        .padding(.leading, -8)
+        .padding(.trailing, beside ? 0 : -13)
+        #endif
     }
 }
 

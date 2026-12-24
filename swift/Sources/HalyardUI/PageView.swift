@@ -575,7 +575,7 @@ struct PlacedCell: View {
 
     var body: some View {
         if let b = node.block {
-            BlockRow(block: b)
+            BlockRow(block: b, beside: true)
                 // A list row background does nothing inside a cell.
                 .background(context.highlighted == b.id ? Color.accentColor.opacity(0.15) : nil)
         } else if let m = node.markup, m.isLayout {

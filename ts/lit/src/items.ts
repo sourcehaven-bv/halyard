@@ -210,6 +210,23 @@ function within(el: Element | null, root: Element, id: string, blocks: ReadonlyS
 /** The element that stands for item id under root, after marking root, or null. */
 export function itemElement(root: Element, page: Page | null | undefined, id: string): HTMLElement | null {
   markItems(root, page);
+  return markedItem(root, id);
+}
+
+/** The element of each item under root that {@link markItems} marked, by id, in one pass. */
+export function markedItems(root: Element): Map<string, HTMLElement> {
+  const out = new Map<string, HTMLElement>();
+  for (const el of root.querySelectorAll<HTMLElement>("[data-hy-id]")) {
+    const id = el.getAttribute("data-hy-id")!;
+    if (out.has(id)) continue;
+    const v = el.closest(VIEW_SELECTOR);
+    if (!v || v === root) out.set(id, el);
+  }
+  return out;
+}
+
+/** The element that stands for item id under root, which {@link markItems} marked, or null. */
+function markedItem(root: Element, id: string): HTMLElement | null {
   for (const el of root.querySelectorAll<HTMLElement>(`[data-hy-id="${CSS.escape(id)}"]`)) {
     const v = el.closest(VIEW_SELECTOR);
     if (!v || v === root) return el;
