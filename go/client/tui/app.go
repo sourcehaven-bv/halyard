@@ -69,7 +69,7 @@ type submittedMsg struct {
 
 // pageView is one open page.
 //
-//plimsoll:max-methods=54
+//plimsoll:max-methods=58
 type pageView struct {
 	// rs are the app's renderers, with the states of this page's block
 	// controls.
@@ -176,7 +176,10 @@ type pageView struct {
 	// lens, so no input is hidden.
 	fields    map[string]*field
 	inputForm map[string]string
-	hasInputs bool
+	// hiddenActions are form action ids a local presentation hides for the
+	// current draft (Renderers.FormActionPresentation).
+	hiddenActions map[string]bool
+	hasInputs     bool
 	// claimed holds the forms the page's lens draws, set when it claims
 	// every form with an input (spec 6.5).
 	claimed map[string]bool
@@ -1171,7 +1174,7 @@ func (pv *pageView) actionsOf(r row) []*halyard.Action {
 	if r.markup != nil {
 		var out []*halyard.Action
 		for _, a := range pv.res.MarkupActions(r.markup.ID) {
-			if action.FormOf(a) != r.markup.ID {
+			if action.FormOf(a) != r.markup.ID && !pv.actionHidden(a) {
 				out = append(out, a)
 			}
 		}
@@ -1180,10 +1183,16 @@ func (pv *pageView) actionsOf(r row) []*halyard.Action {
 	return nil
 }
 
+// pageActions returns the page's actions without the form actions a local
+// presentation hides.
+func (pv *pageView) pageActions() []*halyard.Action {
+	return slices.DeleteFunc(slices.Clone(pv.res.PageActions()), pv.actionHidden)
+}
+
 // blockActions returns the actions of block id without those the lens
 // controls (LensControls).
 func (pv *pageView) blockActions(id string) []*halyard.Action {
-	acts := pv.res.BlockActions(id)
+	acts := slices.DeleteFunc(slices.Clone(pv.res.BlockActions(id)), pv.actionHidden)
 	if lc, ok := pv.lens.(LensControls); ok {
 		acts = slices.DeleteFunc(slices.Clone(acts), func(a *halyard.Action) bool { return lc.Controls(a, id) })
 	}
@@ -1220,7 +1229,7 @@ func (m *model) activate(pv *pageView) tea.Cmd {
 		}
 	}
 	if pv.res != nil {
-		for _, a := range pv.res.PageActions() {
+		for _, a := range pv.pageActions() {
 			if a.Key == "enter" {
 				return m.perform(pv, a, pv.page.Subject)
 			}
@@ -1349,7 +1358,7 @@ func (m *model) pageMenu(pv *pageView) {
 	if pv.res == nil {
 		return
 	}
-	items := m.grouped(pv, pv.res.PageActions(), pv.page.Subject)
+	items := m.grouped(pv, pv.pageActions(), pv.page.Subject)
 	if len(items) == 0 {
 		m.setInfo(T("This page has no actions."))
 		return
@@ -1910,6 +1919,9 @@ func (m *model) drawRow(pv *pageView, i, width, height int) []string {
 		if fd := pv.fields[r.block.ID]; fd != nil && fd.hidden {
 			return nil
 		}
+	}
+	if r.action != nil && pv.actionHidden(r.action) {
+		return nil
 	}
 	ind := strings.Repeat("  ", r.depth)
 	w := max(10, width-len(ind)-2)
