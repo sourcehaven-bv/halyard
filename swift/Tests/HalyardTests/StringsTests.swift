@@ -6,6 +6,10 @@ import Testing
 @Suite struct StringsTests {
     @Test func dutch() {
         let s = UIStrings(lang: "nl", timeZone: "Europe/Amsterdam")
+        #expect(s.items("100%", 2) == "100%: 2 items")
+        #expect(s.partOf("Stap", 2, 3) == "Stap (2 van 3)")
+        #expect(s.selectAtMost(3) == "Kies hoogstens 3 items.")
+        #expect(UIStrings.en.partOf("Step", 2, 3) == "Step (2 of 3)")
         #expect(s.lang == "nl")
         #expect(s(.cancel) == "Annuleren")
         #expect(s.selected(2) == "2 gekozen")
@@ -48,8 +52,8 @@ import Testing
 
     @Test func everyMessageHasDutch() {
         let en = UIStrings.en, nl = UIStrings(lang: "nl", timeZone: nil)
-        // "Links", "Menu" and "Item" are the same word in both.
-        for m in Msg.allCases where m != .links && m != .menu && m != .item {
+        // "Links", "Menu" "Item" and the item count are the same in both.
+        for m in Msg.allCases where m != .links && m != .menu && m != .item && m != .itemCount {
             #expect(nl(m) != en(m), "\(m)")
         }
     }

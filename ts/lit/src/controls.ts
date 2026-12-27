@@ -1,3 +1,4 @@
+import { LocalizedElement } from "./localized.js";
 import { msg } from "./i18n.js";
 import {
   ProblemError,
@@ -12,7 +13,7 @@ import {
   type SuggestEntry,
   type SuggestQuery,
 } from "@sourcehaven/halyard";
-import { html, LitElement, nothing, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { live } from "lit/directives/live.js";
 import type { FileTransport } from "./files.js";
 
@@ -27,7 +28,7 @@ const RELATION_DEBOUNCE_MS = 200;
  * the upload id as `value`. `uploading` is true while the upload runs; the
  * form waits for it. Removing the element aborts the upload.
  */
-export class HyFileElement extends LitElement {
+export class HyFileElement extends LocalizedElement {
   static override properties = { label: { type: String }, transport: { attribute: false } };
   label = "";
   transport: FileTransport | null = null;
@@ -67,7 +68,7 @@ export class HyFileElement extends LitElement {
       // A later pick replaces this one; its id must not win.
       if (this.abort === ctl) this.value = id;
     } catch (e) {
-      if (!ctl.signal.aborted && this.abort === ctl) this.error = uploadError(e);
+      if (!ctl.signal.aborted && this.abort === ctl) this.error = this.runLocalized(() => uploadError(e));
     } finally {
       if (this.abort === ctl) {
         this.uploading = false;
@@ -100,7 +101,7 @@ function uploadError(e: unknown): string {
  * with the text as `q` and offers the blocks of that page. `value` is the
  * chosen block id. Arrow keys move, Enter chooses, Escape closes.
  */
-export class HyRelationElement extends LitElement {
+export class HyRelationElement extends LocalizedElement {
   static override properties = {
     label: { type: String },
     source: { type: String },
@@ -289,7 +290,7 @@ if (!customElements.get("hy-relation")) customElements.define("hy-relation", HyR
  * While the list is open, the arrow keys move, Enter and Tab pick, and
  * Escape closes it only. The text area's own input events reach the form.
  */
-export class HySuggestElement extends LitElement {
+export class HySuggestElement extends LocalizedElement {
   static override properties = {
     inputId: { attribute: false },
     block: { attribute: false },

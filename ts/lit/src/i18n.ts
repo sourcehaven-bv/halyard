@@ -254,9 +254,20 @@ export function localeOf(shell: Pick<Shell, "lang" | "timeZone"> | null | undefi
   };
 }
 
-/** Sets the locale the client writes in. The app calls it when it loads the shell. */
+/** Sets the default locale outside an app render. */
 export function setLocale(l: Locale): void {
   current = l;
+}
+
+/** Scope synchronous rendering only. Async callbacks enter their own app scope. */
+export function withLocale<T>(locale: Locale, render: () => T): T {
+  const prior = current;
+  current = locale;
+  try {
+    return render();
+  } finally {
+    current = prior;
+  }
 }
 
 /** The locale in use. */
@@ -275,6 +286,8 @@ export function formatNumber(n: number): string {
   return new Intl.NumberFormat(current.locale).format(n);
 }
 
+const exactDecimals = new Intl.NumberFormat("en", { useGrouping: false }).format("9007199254740993") === "9007199254740993";
+
 /**
  * The client's own formatting of a field's raw value (spec 17), or null when
  * it has none: then the field's `value` is shown. An instant is shown in the
@@ -286,9 +299,20 @@ export function formatRaw(kind: string, raw: string, currency = ""): string | nu
   const loc = current.locale;
   switch (v.kind) {
     case "number":
-      return new Intl.NumberFormat(loc, { maximumFractionDigits: 20 }).format(Number(v.raw));
-    case "money":
-      return new Intl.NumberFormat(loc, { style: "currency", currency: v.currency }).format(Number(v.raw));
+    case "money": {
+      // Older Intl implementations coerce strings to doubles. Keep the
+      // server's display value when exact decimal formatting is unavailable.
+      if (!exactDecimals) return null;
+      const scale = v.raw.split(".")[1]?.length ?? 0;
+      const options: Intl.NumberFormatOptions = v.kind === "money" ? { style: "currency", currency: v.currency } : {};
+      const digits = new Intl.NumberFormat(loc, options).resolvedOptions().maximumFractionDigits ?? 0;
+      try {
+        return new Intl.NumberFormat(loc, { ...options, maximumFractionDigits: Math.max(scale, digits) }).format(v.raw as `${number}`);
+      } catch (error) {
+        if (error instanceof RangeError) return null;
+        throw error;
+      }
+    }
     case "date": {
       const [y, m, d] = v.raw.split("-").map(Number) as [number, number, number];
       const at = new Date(Date.UTC(2000, m - 1, d));

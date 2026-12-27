@@ -1,11 +1,12 @@
+import { LocalizedElement } from "./localized.js";
 import { msg } from "./i18n.js";
-import { html, LitElement, nothing, type TemplateResult } from "lit";
+import { html, nothing, type TemplateResult } from "lit";
 import { createRef, ref } from "lit/directives/ref.js";
 import type { InputRenderer } from "./renderers.js";
 import { openModal } from "./modal.js";
 
 /** A text-authoritative color input with an optional native picker. */
-export class HyColorElement extends LitElement {
+export class HyColorElement extends LocalizedElement {
   static override properties = {
     fieldId: { attribute: false }, label: { attribute: false },
     required: { attribute: false }, placeholder: { attribute: false }, value: { attribute: false }, keep: { attribute: false }, choosing: { state: true },

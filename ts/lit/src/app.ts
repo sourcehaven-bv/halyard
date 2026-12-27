@@ -1,6 +1,6 @@
 import { SavedViews } from "./saved-views.js";
 import { areaView, type Area } from "./area.js";
-import { localeOf, msg, setLocale, startLocale, type Locale } from "./i18n.js";
+import { localeOf, msg, withLocale, startLocale, type Locale } from "./i18n.js";
 import { leave } from "./leaving.js";
 import {
   currentEntry,
@@ -662,7 +662,11 @@ export class HalyardAppElement extends LitElement {
   /** A host whose files are this app's transport, read when used. */
   private withFiles(h: Omit<ScreenHost, "files">): ScreenHost {
     const app = this;
-    return Object.defineProperty({ ...h }, "files", { get: () => app.transport, enumerable: true }) as ScreenHost;
+    return {
+      ...h,
+      runLocalized: app.runLocalized.bind(app),
+      get files() { return app.transport; },
+    };
   }
 
   /** Adds the stylesheet of each registered vocabulary to the element's root once. */
@@ -763,7 +767,7 @@ export class HalyardAppElement extends LitElement {
     try {
       base = checkBase(this.server, this.allowInsecure);
     } catch {
-      this.failure = msg("serverHttps");
+      this.failure = this.runLocalized(() => msg("serverHttps"));
       this.requestUpdate();
       return;
     }
@@ -785,7 +789,7 @@ export class HalyardAppElement extends LitElement {
       shell = await client.shell();
     } catch {
       if (gen !== this.generation) return;
-      this.failure = msg("cannotReach");
+      this.failure = this.runLocalized(() => msg("cannotReach"));
       this.requestUpdate();
       return;
     }
@@ -804,9 +808,20 @@ export class HalyardAppElement extends LitElement {
     for (const [key, at] of nav.scrolls) this.scrolls.set(key, at);
   }
 
+  private appLocale: Locale = startLocale();
+
+  /** Run a synchronous renderer or callback in this app's language and time zone. */
+  runLocalized<T>(draw: () => T): T {
+    return withLocale(this.appLocale, draw);
+  }
+
+  protected override performUpdate(): void {
+    this.runLocalized(() => super.performUpdate());
+  }
+
   /** Writes in l, and marks the element with its language or else the host's. */
   private applyLocale(l: Locale): void {
-    setLocale(l);
+    this.appLocale = l;
     const lang = l.locale ?? this.hostLang;
     if (lang) this.setAttribute("lang", lang);
     else this.removeAttribute("lang");
@@ -1090,7 +1105,7 @@ export class HalyardAppElement extends LitElement {
         return false;
       }
     }
-    return !(all ? this.dirtyForms.size : dirty.length) || window.confirm(msg("discardChanges"));
+    return !(all ? this.dirtyForms.size : dirty.length) || window.confirm(this.runLocalized(() => msg("discardChanges")));
   }
 
   private leaveDialog() {
