@@ -19,6 +19,8 @@ interface HistoryState {
   stack: Entry[];
   from?: string[];
   at?: number;
+  /** The scroll position of entries of the stack, by key. */
+  scrolls?: [string, number][];
 }
 
 let counter = 0;
@@ -69,6 +71,11 @@ function readState(s: unknown): HistoryState | null {
   const out: HistoryState = { halyard: 1, stack: stack.map((e) => entry(e.key, e)) };
   if (Array.isArray(from) && from.every((k) => typeof k === "string")) out.from = from;
   if (Number.isSafeInteger(at)) out.at = at;
+  const { scrolls } = s as HistoryState;
+  if (Array.isArray(scrolls)) {
+    const known = new Set(keys(stack));
+    out.scrolls = scrolls.filter((e) => Array.isArray(e) && known.has(e[0]) && Number.isFinite(e[1]) && e[1] >= 0);
+  }
   return out;
 }
 
@@ -102,7 +109,23 @@ export class Navigator {
   /** The place of the current entry in the history, to tell back from forward. */
   private at = 0;
   private readonly listeners = new Set<() => void>();
-  private readonly onPop = (e: PopStateEvent): void => this.restore(e.state);
+  /** Whether the browser itself animated the history step that led to the current entry. */
+  animated = false;
+
+  private readonly onPop = (e: PopStateEvent): void => {
+    // The app keeps the scroll position of each entry; entries made before it ran may still say otherwise.
+    this.keepScroll();
+    this.animated = (e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition === true;
+    this.restore(e.state);
+    this.animated = false;
+  };
+  private readonly keepScroll = (): void => {
+    history.scrollRestoration = "manual";
+  };
+  /** The setting of the host page, which gets it back. */
+  private hostScroll: ScrollRestoration = "auto";
+  /** The scroll positions by entry key that the page kept before a reload. */
+  scrolls: [string, number][] = [];
 
   constructor(readonly routing: Routing) {}
 
@@ -111,10 +134,13 @@ export class Navigator {
     this.home = home;
     if (this.routing !== "memory") {
       window.addEventListener("popstate", this.onPop);
+      this.hostScroll = history.scrollRestoration;
+      this.keepScroll();
       const st = readState(history.state);
       if (st) {
         this.stack = st.stack;
         this.at = st.at ?? 0;
+        this.scrolls = st.scrolls ?? [];
       } else {
         this.stack = [{ key: newKey(), path: this.fromLocation() ?? home }];
         this.write("replace");
@@ -127,6 +153,15 @@ export class Navigator {
 
   stop(): void {
     window.removeEventListener("popstate", this.onPop);
+    if (this.routing !== "memory") history.scrollRestoration = this.hostScroll;
+  }
+
+  /** Keeps the scroll positions of the stack in the history entry, for a client that starts anew after a reload. */
+  saveScrolls(scrolls: ReadonlyMap<string, number>): void {
+    const st = this.routing === "memory" ? null : readState(history.state);
+    if (!st) return;
+    st.scrolls = this.stack.filter((e) => scrolls.has(e.key)).map((e) => [e.key, scrolls.get(e.key)!]);
+    history.replaceState(st, "");
   }
 
   /** Calls fn after every change of the stack; returns an unsubscribe function. */

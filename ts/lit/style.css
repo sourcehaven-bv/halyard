@@ -1571,3 +1571,18 @@ dialog.hy-area-detail[open] {
 .hy-saved-views summary { cursor: pointer; }
 .hy-saved-views :is(form, div) { display: flex; gap: .5rem; margin-block: .5rem; }
 .hy-saved-views :is(input, button:first-child) { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
+
+/*
+ * The change from one page to another (spec/design/page-transitions.md).
+ * The document fades and paired items move. The class is there only while
+ * the app changes a page, so transitions of a host page keep their rules.
+ */
+.hy-turning::view-transition-old(root),
+.hy-turning::view-transition-new(root) {
+  animation-duration: var(--hy-turn, 200ms);
+}
+
+.hy-turning::view-transition-group(*) {
+  animation-duration: var(--hy-turn-move, 300ms);
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}

@@ -136,6 +136,14 @@ its own query form calls `host.openQuery(action, form, values)` on the
 user's input, so a same-page query updates the page in place, also in a
 region.
 
+**Page changes.** A change to another page is a short view transition: the
+page fades, and an item with the same `match` on both pages moves to its new
+place. An item moves whole only when it has one size on both pages. Put
+`data-hy-pair` on the one element that should move instead, such as a
+picture. Its proportions must be the same on both pages. `--hy-turn` (200ms)
+and `--hy-turn-move` (300ms) on `:root` set the durations. There is no
+motion with reduced motion, without browser support, or in a shadow root.
+
 **Narrow windows.** Below 768px the app draws a phone layout and sets the
 class `hy-narrow` on `.hy-app`. A tab bar (`nav.hy-tabbar`) at the bottom
 holds Home, the main entries of the menu (spec 10.6), Menu and Search. It
