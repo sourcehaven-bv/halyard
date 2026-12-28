@@ -192,5 +192,32 @@
       "note": "Every entry point here is a Go test (recorded by trace-go). The tests share setup steps; no production entry point repeats these calls.",
       "at": "2026-12-14T04:41:58Z"
     }
+  },
+  "ratchet": {
+    "metrics": {
+      "weight.profile": 0,
+      "weight.structure": 63,
+      "weight.layers": 0,
+      "weight.vocabulary": 0,
+      "weight.types": 1328,
+      "weight.concepts": 1112,
+      "weight.boundaries": 286,
+      "weight.data": 0,
+      "weight.security": 43,
+      "largest_tangle": 2,
+      "cycle_edges": 2,
+      "upward_edges": 0,
+      "propagation_cost": 14.7
+    },
+    "min_weight": 0,
+    "at": "2026-12-28T07:45:03Z",
+    "log": [
+      {
+        "at": "2026-12-28T07:45:03Z",
+        "change": "start",
+        "reason": null,
+        "metrics": {}
+      }
+    ]
   }
 }
