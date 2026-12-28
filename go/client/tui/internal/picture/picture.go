@@ -102,7 +102,11 @@ const maxRaster = 4 << 20
 // pixels, as a PNG file of at most size bytes. To fit in size it draws fewer
 // pixels, which the reader must enlarge. A bitmap is not enlarged. All tries
 // together take about drawTime at most.
-func (p *Picture) Raster(w, h, size int) (file []byte, px image.Point, err error) {
+func (p *Picture) Raster(w, h, size int) ([]byte, image.Point, error) {
+	return p.raster(w, h, size, time.Now)
+}
+
+func (p *Picture) raster(w, h, size int, now func() time.Time) (file []byte, px image.Point, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			file, err = nil, fmt.Errorf("picture: drawing panicked: %v", r)
@@ -117,7 +121,7 @@ func (p *Picture) Raster(w, h, size int) (file []byte, px image.Point, err error
 	}
 	scale = min(scale, math.Sqrt(maxRaster/p.w/p.h))
 	var buf bytes.Buffer
-	end := time.Now().Add(drawTime) // of all tries
+	end := now().Add(drawTime) // of all tries
 	for range 8 {
 		px = image.Pt(atLeast1(p.w*scale), atLeast1(p.h*scale))
 		var img *image.RGBA
@@ -128,7 +132,7 @@ func (p *Picture) Raster(w, h, size int) (file []byte, px image.Point, err error
 			img = white(px.X, px.Y)
 			xdraw.CatmullRom.Scale(img, img.Bounds(), p.img, p.img.Bounds(), draw.Src, nil)
 		}
-		if time.Now().After(end) {
+		if now().After(end) {
 			return nil, px, errSlow // an SVG may not be whole
 		}
 		buf.Reset()
