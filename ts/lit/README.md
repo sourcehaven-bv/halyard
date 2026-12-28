@@ -229,6 +229,22 @@ non-danger button. Otherwise the ordinary discard confirmation applies.
 Changes already submitted by autosave finish before the switch. Closing a
 browser tab still uses the browser's own unload warning.
 
+## Language and time zone
+
+Each `halyard-app` owns its shell locale. During a render, `msg`,
+`getLocale` and the formatting helpers use that app's language and time
+zone. Outside a render they use the standalone default set by `setLocale`.
+Loading a shell no longer changes this default.
+
+Use `app.runLocalized(() => msg("cancel"))` in an event handler or a
+child element that renders independently. The scope lasts for the
+synchronous call. For asynchronous work, capture the translated string
+before starting or enter the scope again after awaiting the result.
+
+Number and money fields use their decimal strings directly. When the
+runtime cannot format them precisely, the field shows the server's
+display value.
+
 ## Example
 
 The example uses the shared demo server `go/cmd/halyard-demo`. Its types

@@ -12,7 +12,7 @@ public enum Msg: String, CaseIterable, Sendable {
     case noLongerApplies, waitForUpload, fillRequired, searchTooLong, actionNotAvailable
     case earlierRefused, earlierFailed, noAnswer, notSent
     case saving, fillThisIn, nothingFound, home, menu, search
-    case item, field, selectedItem
+    case item, field, selectedItem, selectedCount, itemCount, position, selectionLimit
 }
 
 /// The client's own texts in the shell's language, and the locale and time
@@ -48,21 +48,20 @@ public struct UIStrings: Equatable, Sendable {
         tables[lang]?[m] ?? tables["en"]![m]!
     }
 
-    /// "3 selected".
-    public func selected(_ n: Int) -> String { lang == "nl" ? "\(n) gekozen" : "\(n) selected" }
-
-    /// "Move: 3 items".
-    public func items(_ label: String, _ n: Int) -> String {
-        "\(label): \(n) items"
+    public func selected(_ n: Int) -> String {
+        String(format: self(.selectedCount), String(n))
     }
 
-    /// "Move (2 of 3)".
+    public func items(_ label: String, _ n: Int) -> String {
+        String(format: self(.itemCount), label, String(n))
+    }
+
     public func partOf(_ label: String, _ n: Int, _ total: Int) -> String {
-        lang == "nl" ? "\(label) (\(n) van \(total))" : "\(label) (\(n) of \(total))"
+        String(format: self(.position), label, String(n), String(total))
     }
 
     public func selectAtMost(_ n: Int) -> String {
-        lang == "nl" ? "Kies hoogstens \(n) items." : "Select at most \(n) items."
+        String(format: self(.selectionLimit), String(n))
     }
 
     /// The text of a field: an `instant` formatted in the user's time zone
@@ -90,6 +89,8 @@ public struct UIStrings: Equatable, Sendable {
 
 private let tables: [String: [Msg: String]] = [
     "en": [
+        .selectedCount: "%@ selected", .itemCount: "%1$@: %2$@ items",
+        .position: "%1$@ (%2$@ of %3$@)", .selectionLimit: "Select at most %@ items.",
         .settings: "Settings", .cannotReach: "Cannot reach the server", .tryAgain: "Try again",
         .notSaved: "Not saved", .discardChanges: "Discard unsaved changes?", .discard: "Discard",
         .keepEditing: "Keep editing", .needsHTTPS: "The server address must use HTTPS",
@@ -113,6 +114,8 @@ private let tables: [String: [Msg: String]] = [
         .item: "Item", .field: "Field", .selectedItem: "Selected item",
     ],
     "nl": [
+        .selectedCount: "%@ gekozen", .itemCount: "%1$@: %2$@ items",
+        .position: "%1$@ (%2$@ van %3$@)", .selectionLimit: "Kies hoogstens %@ items.",
         .settings: "Instellingen", .cannotReach: "Server niet bereikbaar", .tryAgain: "Opnieuw",
         .notSaved: "Niet opgeslagen", .discardChanges: "Wijzigingen weggooien?", .discard: "Weggooien",
         .keepEditing: "Verder bewerken", .needsHTTPS: "Het serveradres moet HTTPS gebruiken",

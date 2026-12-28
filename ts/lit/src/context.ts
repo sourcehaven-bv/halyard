@@ -63,6 +63,7 @@ export type OpenMode = "drill" | "replace" | "reset";
 
 /** What a page context needs from the app. */
 export interface ScreenHost {
+  runLocalized?<T>(draw: () => T): T;
   area?(ctx: PageContext, block: Block): import("./renderers.js").View | undefined;
   /** Applies navigation from the screen key. `warnings` go to the screen that becomes current when key leaves. */
   navigate(n: Nav, from: string, warnings?: Problem[], choice?: Choice): void;
@@ -166,6 +167,14 @@ export interface TargetRequest {
 
 /** What the views of one screen share: the session, the resolver, the registry and open requests. */
 export class PageContext {
+  private message(...args: Parameters<typeof msg>): string {
+    return this.localized(() => msg(...args));
+  }
+
+  private localized<T>(draw: () => T): T {
+    return this.host.runLocalized ? this.host.runLocalized(draw) : draw();
+  }
+
   area(block: Block) {
     return this.host.area?.(this, block);
   }
@@ -304,14 +313,14 @@ export class PageContext {
   private runKind(a: Action, subject: string): void {
     if (!this.resolver?.runs(a) || !this.settled.ready(a.id) || !userActs()) return;
     try {
-      this.renderers.views.action.get(a.kind)?.run(a.props ?? {}, subject, a.scope.field, {
+      this.localized(() => this.renderers.views.action.get(a.kind)?.run(a.props ?? {}, subject, a.scope.field, {
         href: (p) => this.href(p),
         notice: (text) => this.host.notice(text),
         download: (path, name) => {
           const files = this.files;
           return files ? files.download(path, name) : Promise.reject(new Error("halyard: no file transport"));
         },
-      });
+      }));
     } catch (e) {
       console.warn(`halyard: action kind ${a.kind} failed: ${e instanceof Error ? e.name : typeof e}`);
     }
@@ -472,7 +481,7 @@ export class PageContext {
     if (this.guarded?.from === f) return this.guarded.files;
     // While inspector edits are shown, nothing built from them may reach the server: an edit can make an input a file input.
     // Checked at each upload, since a control keeps the transport it was drawn with.
-    const files: FileTransport = { ...f, upload: (file, signal) => (this.session.overlaid ? Promise.reject(new Error(msg("sandboxed"))) : f.upload(file, signal)) };
+    const files: FileTransport = { ...f, upload: (file, signal) => (this.session.overlaid ? Promise.reject(new Error(this.message("sandboxed"))) : f.upload(file, signal)) };
     this.guarded = { from: f, files };
     return files;
   }
@@ -540,7 +549,7 @@ export class PageContext {
       const markup = r.page.markup ?? [];
       const targets = r.dropTargets(action.id, subj).map((id) => {
         const m = markup.find((x) => x.id === id);
-        return { id, label: m?.label || msg("item") };
+        return { id, label: m?.label || this.message("item") };
       });
       this.targets = { action, subject: subj, targets };
       this.update();
@@ -739,7 +748,7 @@ export class PageContext {
     const fs = this.formState(form);
     const find = (x: string): Element | null => el?.querySelector(`[data-hy-input="${CSS.escape(x)}"]`) ?? null;
     const active = this.inputPresentation(id) === "required" ? { ...input, props: { ...input.props, required: true } } : input;
-    const local = checkInputs([active], () => this.typed.get(id), find)[id];
+    const local = this.localized(() => checkInputs([active], () => this.typed.get(id), find))[id];
     const res = local ? null : r.changeSubmit(a, form, input.props.name, this.typed.get(id), st.pending.length ? st.pending.at(-1) : undefined);
     if (!res || !res.ok) {
       if (res?.reason === "unchanged" && !st.pending.length) {
@@ -749,7 +758,7 @@ export class PageContext {
       } else if (res?.reason === "not_offered" && input.props.readonly) {
         this.typed.delete(id);
       } else if (local || res?.reason === "required") {
-        fs.errors = { ...fs.errors, [id]: local ?? msg("fillThisIn") };
+        fs.errors = { ...fs.errors, [id]: local ?? this.message("fillThisIn") };
         st.status = "error";
       }
       this.autoDirty(form);
@@ -793,7 +802,7 @@ export class PageContext {
       out = await this.session.submit(a, perf);
     } catch (e) {
       // Dropped, timed out or unknown: never sent again without a new edit (spec 7.3, rule 5).
-      failed = e instanceof DOMException && e.name === "TimeoutError" ? msg("noAnswer") : sandboxed(e) ? msg("sandboxed") : msg("notSent");
+      failed = e instanceof DOMException && e.name === "TimeoutError" ? this.message("noAnswer") : sandboxed(e) ? this.message("sandboxed") : this.message("notSent");
     } finally {
       this.sending--;
       const i = st.pending.findIndex((v) => same(v, value));
@@ -820,14 +829,14 @@ export class PageContext {
         this.host.navigate({ to: ask, intent: "task" }, this.key);
       } else {
         const problems = problemList(out.refused);
-        if (!current) this.host.notice(msg("leftRefused"), problems);
+        if (!current) this.host.notice(this.message("leftRefused"), problems);
         const name = this.resolver?.formInputs(form)?.find((i) => i.block.id === id)?.props.name;
         const at = (p: Problem): boolean => {
           const m = /^\/(values|fields)\/([^/]+)$/.exec(p.path ?? "");
           return !!m && m[2]!.replace(/~1/g, "/").replace(/~0/g, "~") === name;
         };
         const mine = problems.find(at) ?? problems[0];
-        fs.errors = { ...fs.errors, [id]: mine ? mine.detail || mine.code : msg("notSent") };
+        fs.errors = { ...fs.errors, [id]: mine ? mine.detail || mine.code : this.message("notSent") };
         st.status = "error";
         if (problems.some((p) => p.code === "stale")) {
           // Someone else changed it: show their value (spec 6.5.4).
@@ -920,7 +929,7 @@ export class PageContext {
       }
       return state === "required" ? [{ ...i, props: { ...i.props, required: true } }] : [i];
     });
-    const errors = checkInputs(active, (i) => (this.typed.has(i.block.id) ? this.typed.get(i.block.id) : initialValue(i.props)), find);
+    const errors = this.localized(() => checkInputs(active, (i) => (this.typed.has(i.block.id) ? this.typed.get(i.block.id) : initialValue(i.props)), find));
     st.errors = errors;
     if (Object.keys(errors).length) {
       this.update();
@@ -933,7 +942,7 @@ export class PageContext {
     if (!confirmed && this.askConfirm(action, () => this.performForm(action, form, el, true, afterStore))) return;
     const res = r.formValues(form, values);
     if (!res.ok) {
-      this.fail(res.reason === "required" ? msg("fillRequired") : msg("notAvailableAction"));
+      this.fail(res.reason === "required" ? this.message("fillRequired") : this.message("notAvailableAction"));
       return;
     }
     // The form's values come from this page: its tokens go with them (spec 7.3, rule 11).
@@ -987,7 +996,7 @@ export class PageContext {
     const q = r.query(action, values);
     // A query form on its own page replaces the screen in place (spec 6.5.1).
     if (q.ok) this.go(action, q.path, form, undefined, queryIntent(action, this.session.page?.path ?? "", q.path), true);
-    else this.fail(q.reason === "required" ? msg("fillRequired") : q.reason === "too_long" ? msg("tooLong") : msg("notAvailableAction"));
+    else this.fail(q.reason === "required" ? this.message("fillRequired") : q.reason === "too_long" ? this.message("tooLong") : this.message("notAvailableAction"));
   }
 
   /**
@@ -1021,7 +1030,7 @@ export class PageContext {
         this.sending--;
         bump(this.running, action.id, -1);
         bump(this.busy, subject, -1);
-        this.fail(msg("chosenGone"));
+        this.fail(this.message("chosenGone"));
         return null;
       }
     }
@@ -1031,7 +1040,7 @@ export class PageContext {
       out = await this.session.submit(action, stack.length ? { ...perf, stack } : perf);
     } catch (e) {
       const timeout = e instanceof DOMException && e.name === "TimeoutError";
-      this.fail(timeout ? msg("noAnswer") : sandboxed(e) ? msg("sandboxed") : msg("notSent"));
+      this.fail(timeout ? this.message("noAnswer") : sandboxed(e) ? this.message("sandboxed") : this.message("notSent"));
       return null;
     } finally {
       this.sending--;
@@ -1052,7 +1061,7 @@ export class PageContext {
         return out;
       }
       if (form !== undefined && current) this.keepForm(form, refused);
-      if (!current) this.host.notice(msg("leftRefused"), refused);
+      if (!current) this.host.notice(this.message("leftRefused"), refused);
       return out;
     }
     if (form !== undefined) this.clearTyped(form);
@@ -1063,7 +1072,7 @@ export class PageContext {
       this.chosen = this.chosen.filter((id) => !done.has(id));
       this.update();
     }
-    if (!current && warnings.length) this.host.notice(msg("leftWarnings"), warnings);
+    if (!current && warnings.length) this.host.notice(this.message("leftWarnings"), warnings);
     const n = outcomeNav(out);
     if (!n.to && n.dismiss !== true) return out;
     // A late outcome does not move a user who has moved on.

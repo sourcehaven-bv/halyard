@@ -98,6 +98,21 @@ describe("<halyard-app> before the shell", () => {
     document.documentElement.lang = "";
   });
 
+  it("isolates sibling apps across updates and asynchronous errors", async () => {
+    vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
+    const nl = mount("nl");
+    const en = mount("en");
+    await Promise.all([settle(nl), settle(en)]);
+    nl.requestUpdate();
+    await nl.updateComplete;
+    expect(nl.textContent).toContain("Opnieuw proberen");
+    expect(en.textContent).toContain("Try again");
+    expect(nl.runLocalized(() => msg("cancel"))).toBe("Annuleren");
+    expect(msg("cancel")).toBe("Cancel");
+    nl.remove();
+    en.remove();
+  });
+
   it("writes Loading in the host's lang", async () => {
     vi.stubGlobal("fetch", () => new Promise<Response>(() => {}));
     const app = mount("nl");
@@ -116,8 +131,8 @@ describe("<halyard-app> before the shell", () => {
     vi.stubGlobal("fetch", async () => new Response(null, { status: 503 }));
     const app = mount(null);
     await settle(app);
-    expect(app.textContent).toContain(msg("cannotReach"));
-    expect(msg("cannotReach")).not.toBe("Cannot reach the server.");
+    expect(app.textContent).toContain(app.runLocalized(() => msg("cannotReach")));
+    expect(app.runLocalized(() => msg("cannotReach"))).not.toBe("Cannot reach the server.");
     app.remove();
   });
 
@@ -147,15 +162,15 @@ describe("<halyard-app> before the shell", () => {
     };
     let app = mountZone();
     await settle(app);
-    expect(formatRaw("instant", "2026-12-03T14:00:00Z")).toContain("09:00");
+    expect(app.runLocalized(() => formatRaw("instant", "2026-12-03T14:00:00Z"))).toContain("09:00");
     release();
     await settle(app);
-    expect(formatRaw("instant", "2026-12-03T14:00:00Z")).toContain("23:00");
+    expect(app.runLocalized(() => formatRaw("instant", "2026-12-03T14:00:00Z"))).toContain("23:00");
     app.remove();
     shell = { halyard: "2.1", title: "T", timeZone: "Not/AZone", home: "/e" };
     app = mountZone();
     await settle(app);
-    expect(formatRaw("instant", "2026-12-03T14:00:00Z")).toContain("09:00");
+    expect(app.runLocalized(() => formatRaw("instant", "2026-12-03T14:00:00Z"))).toContain("09:00");
     app.remove();
   });
 
@@ -177,13 +192,20 @@ describe("<halyard-app> before the shell", () => {
     let app = mount("nl");
     await settle(app);
     expect(app.getAttribute("lang")).toBe("en");
-    expect(msg("cancel")).toBe("Cancel");
+    expect(app.runLocalized(() => msg("cancel"))).toBe("Cancel");
     app.remove();
     shell = { halyard: "2.1", title: "T", home: "/e" };
     app = mount("nl");
     await settle(app);
     expect(app.getAttribute("lang")).toBe("nl");
-    expect(msg("cancel")).toBe("Annuleren");
+    expect(app.runLocalized(() => msg("cancel"))).toBe("Annuleren");
     app.remove();
   });
+});
+
+it("keeps precise decimal fields intact", () => {
+  setLocale(localeOf({ lang: "en-US" }));
+  expect(formatRaw("number", "9007199254740993")).toBe("9,007,199,254,740,993");
+  expect(formatRaw("money", "9007199254740993.257", "USD")).toBe("$9,007,199,254,740,993.257");
+  expect(formatRaw("number", "0.000000000000000000001")).toBe("0.000000000000000000001");
 });
