@@ -163,31 +163,22 @@ func TestRaster(t *testing.T) {
 	}
 }
 
-// One limit of time holds for all tries to fit a raster in its size, not
-// for each.
+// Raster retries share one deadline, regardless of how fast the host draws.
 func TestRasterTime(t *testing.T) {
-	// Dashes take the same time at any size.
-	p, err := Decode([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">` +
-		strings.Repeat(`<circle cx="200" cy="100" r="90" fill="none" stroke="#000" stroke-dasharray="1"/>`, 200) + `</svg>`))
+	p, err := Decode([]byte(boxes(5)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func(d time.Duration) { drawTime = d }(drawTime)
-	drawTime = time.Minute
-	file, _, err := p.Raster(400, 200, 1<<20)
-	if err != nil {
-		t.Fatal(err)
+	// Each attempt takes two thirds of the budget. A one-byte limit
+	// forces a retry even for the smallest PNG.
+	clock := time.Now()
+	now := func() time.Time {
+		at := clock
+		clock = clock.Add(drawTime * 2 / 3)
+		return at
 	}
-	start := time.Now()
-	p.Raster(400, 200, 1<<20)
-	once := time.Since(start)
-	drawTime = once * 7 / 5
-	// The first try is a byte too large, and there is no time for a second.
-	start = time.Now()
-	_, _, err = p.Raster(400, 200, len(file)-1)
-	took := time.Since(start)
-	t.Logf("one try %v, all tries %v, %v", once, took, err)
-	if err == nil || took > drawTime+once/2 {
-		t.Errorf("took %v with a limit of %v, %v", took, drawTime, err)
+	_, px, err := p.raster(400, 200, 1, now)
+	if err != errSlow || px.X >= 400 {
+		t.Fatalf("got %v, %v; want a timeout after resizing", px, err)
 	}
 }
