@@ -158,7 +158,6 @@ export interface Action {
   scope: Scope;
   /** A keyboard hint. Does not apply to vocabulary kinds (spec 6.1.4). */
   key?: string;
-  command?: { id?: string; role?: string; label?: string; group?: string };
   /** Kind submit: a question asked before sending (spec 6.1.5). */
   confirm?: string;
   /** Kind `submit`. */

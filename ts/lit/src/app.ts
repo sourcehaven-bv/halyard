@@ -7,6 +7,7 @@ import {
   HalyardClient,
   mainEntries,
   commandsOf,
+  commandHint,
   menuEntries,
   menuKeys,
   menuOf,
@@ -2719,8 +2720,8 @@ export class HalyardAppElement extends LitElement {
         if (!source || source.session.gone || !ready(source)) continue;
         const origin = source.session.page;
         for (const a of subject ? source.blockActions(subject) : source.pageActions()) {
-          if (a.form || (source === global && (!a.command || !["open", "submit"].includes(a.kind ?? "")))) continue;
-          const hint = a.command;
+          const hint = commandHint(a);
+          if (a.form || (source === global && (!hint || !["open", "submit"].includes(a.kind ?? "")))) continue;
           const label = typeof hint?.label === "string" && hint.label || a.label;
           if (!label) continue;
           if (typeof hint?.id === "string" && hint.id) {

@@ -285,9 +285,10 @@ func TestMenuScreenLeavesDetailAvailable(t *testing.T) {
 
 func TestCommandResource(t *testing.T) {
 	s := menuServer()
-	s.shell.Commands = "/ops"
+	s.shell.CommandPath = "/ops"
 	s.pages["/ops"] = testPage("/ops", "Ops")
-	s.pages["/ops"].Actions = []halyard.Action{{ID: "add", Kind: "open", Label: "Add", Scope: halyard.Scope{Level: "page"}, Intent: "task", To: "/x", Command: &halyard.Command{Role: "create", Label: "New book"}}}
+	s.pages["/ops"].Actions = []halyard.Action{{ID: "add", Kind: "open", Label: "Add", Scope: halyard.Scope{Level: "page"}, Intent: "task", To: "/x"}}
+	s.pages["/ops"].Actions[0].SetCommand(halyard.Command{Role: "create", Label: "New book"})
 	h := newMulti(t, s, nil)
 	h.until("Alpha")
 	h.wait(func() bool { p := h.m.commandSource(); return p != nil && p.page != nil })

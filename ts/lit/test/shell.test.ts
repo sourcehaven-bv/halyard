@@ -1850,7 +1850,7 @@ describe("<halyard-app> shell", () => {
       server.pages["/list"] = { ...server.pages["/list"]!, commands: "/ops" };
       server.pages["/ops"] = page("/ops", { actions: [
         { id: "add", label: "Add", kind: "open", to: "/books", scope: { level: "page" },
-          command: { id: "book", role: "create", label: "New book" } },
+          props: { command: { id: "book", role: "create", label: "New book" } } },
       ] });
       server.pages["/books"] = page("/books", { title: "Books" });
       await mount(a => { a.routing = "memory"; });

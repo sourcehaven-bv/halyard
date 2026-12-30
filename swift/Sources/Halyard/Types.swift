@@ -158,7 +158,6 @@ public struct Action: Codable, Equatable, Sendable, Identifiable {
     public var weight: String?
     public var scope: Scope
     public var key: String?
-    public var command: CommandHint?
     /// Kind submit: a question asked before sending (spec 6.1.5).
     public var confirm: String?
     public var touches: [ID]?

@@ -11,11 +11,35 @@ type Command struct {
 
 // CommandsOf returns the active screen override or the shell default.
 func CommandsOf(s *Shell, p *Page) string {
-	if p != nil && ValidPath(p.Commands) {
-		return p.Commands
+	if p != nil && ValidPath(p.CommandPath) {
+		return p.CommandPath
 	}
-	if s != nil && ValidPath(s.Commands) {
-		return s.Commands
+	if s != nil && ValidPath(s.CommandPath) {
+		return s.CommandPath
 	}
 	return ""
+}
+
+// SetCommand adds a discovery hint without replacing other presentation properties.
+func (a *Action) SetCommand(c Command) {
+	if a.Props == nil {
+		a.Props = Props{}
+	}
+	hint := map[string]any{}
+	for k, v := range map[string]string{"id": c.ID, "role": c.Role, "group": c.Group, "label": c.Label} {
+		if v != "" {
+			hint[k] = v
+		}
+	}
+	a.Props["command"] = hint
+}
+
+// CommandHint ignores malformed presentation data.
+func (a *Action) CommandHint() *Command {
+	p, ok := a.Props["command"].(map[string]any)
+	if !ok {
+		return nil
+	}
+	field := func(key string) string { v, _ := p[key].(string); return v }
+	return &Command{ID: field("id"), Role: field("role"), Label: field("label"), Group: field("group")}
 }

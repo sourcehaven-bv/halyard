@@ -16,3 +16,11 @@ public struct CommandHint: Codable, Equatable, Sendable {
 public func commandsOf(_ shell: Shell?, _ screen: Page?) -> String? {
     [screen?.commands, shell?.commands].compactMap { $0 }.first { validPath($0) }
 }
+
+public extension Action {
+    func commandHint() -> CommandHint? {
+        guard let c = props?["command"]?.objectValue else { return nil }
+        return CommandHint(id: c["id"]?.stringValue, role: c["role"]?.stringValue,
+            label: c["label"]?.stringValue, group: c["group"]?.stringValue)
+    }
+}

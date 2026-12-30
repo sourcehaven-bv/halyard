@@ -41,21 +41,38 @@ public extension EnvironmentValues {
     @Entry var nativeCommandMenus: Bool = false
 }
 
+/// Host actions are local, never sent to or assigned shortcuts by the server.
+public struct HostCommand: Identifiable, Sendable {
+    public let id: String
+    public let title: String
+    public let run: @MainActor () -> Void
+    public init(_ id: String, _ title: String, run: @escaping @MainActor () -> Void) {
+        self.id = id
+        self.title = title
+        self.run = run
+    }
+}
+
+public extension EnvironmentValues {
+    @Entry var hostCommands: [HostCommand] = []
+}
+
 #if os(macOS)
 @MainActor @Observable
 final class CommandSources {
     var menu: PageContext?
-    var screen: PageContext?
+    private var screens: [PageContext] = []
+    var screen: PageContext? { screens.last }
     var resource: PageContext?
 
     func attach(_ page: PageContext) {
         if page.region == menuRegion { menu = page }
-        else if page.region == nil { screen = page }
+        else if page.region == nil, !screens.contains(where: { $0 === page }) { screens.append(page) }
     }
 
     func detach(_ page: PageContext) {
         if page === menu { menu = nil }
-        if page === screen { screen = nil }
+        screens.removeAll { $0 === page }
     }
 }
 
@@ -69,7 +86,8 @@ struct CommandRegistration: ViewModifier {
     let held: Bool
 
     func body(content: Content) -> some View {
-        content.onChange(of: held, initial: true) { _, value in
+        content.onAppear { if !held { sources?.attach(context) } }
+        .onChange(of: held) { _, value in
             if value { sources?.detach(context) } else { sources?.attach(context) }
         }.onDisappear { sources?.detach(context) }
     }
@@ -83,7 +101,7 @@ extension PageContext {
         if selecting {
             for (action, subjects) in bulkEntries {
                 result.append(ApplicationCommand(id: "bulk/" + action.id.string,
-                    title: bulkLabel(action.label, subjects.count), role: action.command?.role, group: nil, selected: false) {
+                    title: bulkLabel(action.label, subjects.count), role: action.commandHint()?.role, group: nil, selected: false) {
                         [weak self] in
                         guard let self, active(), selecting, bulkEntries.contains(where: { $0.action == action }) else { return }
                         performBulk(action, shown: subjects)
@@ -93,9 +111,9 @@ extension PageContext {
         }
         let subject = commandSubjects.count == 1 ? commandSubjects.first : nil
         func add(_ a: Action, _ target: ID?) {
+            let hint = a.commandHint()
             guard !a.isFormAction, a.kind == "open" || a.kind == "submit",
-                  !application || a.command != nil else { return }
-            let hint = a.command
+                  !application || hint != nil else { return }
             let identity = hint?.id ?? ""
             let local = (application ? "app/" : "page/") + (target?.string ?? "") + "/" + a.id.string
             let title = hint?.label ?? ""
@@ -122,18 +140,22 @@ struct ApplicationCommandHost: ViewModifier {
     @State private var pending: ApplicationCommand?
     @Environment(\.halyardActive) private var active
 
+    @Environment(\.hostCommands) private var local
+
     private var nav: Navigator { host.navigator }
     private var path: String? { commandsOf(shell, sources.screen?.session.page) }
     private var shared: Bool { path != nil && path == nav.menu }
     private var available: Bool {
         guard active, let top = nav.stack.last, let screen = sources.screen else { return false }
         return top.intent != "task" && top.path == screen.session.path && screen.session.page != nil
-            && !screen.held && screen.session.gone == nil && nav.pending == nil
+            && !screen.held && screen.actionConfirm == nil && screen.bulkConfirm == nil
+            && sources.menu?.actionConfirm == nil && sources.resource?.actionConfirm == nil
+            && screen.session.gone == nil && nav.pending == nil
     }
 
     private var commands: ApplicationCommands? {
         guard available, let screen = sources.screen else { return nil }
-        var set = ApplicationCommands(find: { query = $0 ? ">" : "" }, home: { if available { nav.reset(nav.home) } })
+        var set = ApplicationCommands(find: { if available { query = $0 ? ">" : "" } }, home: { if available { nav.reset(nav.home) } })
         var offers = screen.offeredCommands(application: false) { [weak screen] in available && sources.screen === screen }
         if !screen.selecting, let path, let source = shared ? sources.menu : sources.resource,
            source.session.path == path {
@@ -143,6 +165,11 @@ struct ApplicationCommandHost: ViewModifier {
         }
         var seen = Set<String>()
         set.actions = offers.filter { seen.insert($0.id).inserted }
+        set.actions += local.map { item in
+            ApplicationCommand(id: "host/" + item.id, title: item.title, role: nil, group: nil, selected: false) {
+                if available { item.run() }
+            }
+        }
         if let menu = nav.menuPage, let resolver = try? Resolver(menu) {
             let current = resolver.currentEntry(path: nav.anchorPath)
             set.destinations = resolver.menuEntries().map { entry in

@@ -185,3 +185,11 @@ export function commandsOf(shell: Shell | null | undefined, page: Page | null | 
   }
   return null;
 }
+
+/** Optional presentation hints. The action id and scope still govern dispatch. */
+export function commandHint(a: Action): { id?: string; role?: string; label?: string; group?: string } | undefined {
+  const hint = a.props?.command;
+  if (!hint || typeof hint !== "object" || Array.isArray(hint)) return;
+  const fields = Object.entries(hint).filter(([, value]) => typeof value === "string");
+  return Object.fromEntries(fields);
+}

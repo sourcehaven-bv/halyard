@@ -52,11 +52,12 @@ func (m *model) commandPalette() {
 	seen := map[string]bool{}
 	add := func(src *pageView, acts []*halyard.Action, subject string, global bool) {
 		for _, a := range acts {
-			if action.IsFormAction(a) || (a.Kind != "open" && a.Kind != "submit") || (global && a.Command == nil) {
+			c := a.CommandHint()
+			if action.IsFormAction(a) || (a.Kind != "open" && a.Kind != "submit") || (global && c == nil) {
 				continue
 			}
 			label, group := a.Label, ""
-			if c := a.Command; c != nil {
+			if c != nil {
 				if c.ID != "" {
 					if seen[c.ID] {
 						continue

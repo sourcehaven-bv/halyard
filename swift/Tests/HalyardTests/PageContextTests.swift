@@ -463,7 +463,7 @@ import AppKit
 @MainActor @Test func commandsRespectSourceAndSelection() async throws {
     var p = board()
     p.commands = "/project/commands"
-    p.actions?[4].command = CommandHint(id: "remove", role: "delete", label: "Delete board")
+    p.actions?[4].props = ["command": .object(["role": .string("delete"), "label": .string("Delete board")])]
     let (c, opened) = try await context(StubClient(p))
     #expect(commandsOf(nil, p) == "/project/commands")
     #expect(c.offeredCommands(application: true) { true }.map(\.title) == ["Delete board"])

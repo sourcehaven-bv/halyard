@@ -2561,7 +2561,7 @@ A client may reuse a live menu at the same path. Never follow commands
 recursively. An absent, unavailable or gone resource offers nothing.
 It belongs to this application session only. A window is a host concern.
 
-An action may carry a `command` object with optional string hints:
+An action may carry a `props.command` object with optional string hints:
 
 - `id` identifies an operation across pages of this application.
   For duplicate nonempty ids, prefer the focused subject over the screen,
@@ -2588,7 +2588,7 @@ either resource may be:
 
 ```json
 {"id":"book","kind":"open","scope":{"level":"page"},"label":"Add",
- "command":{"id":"create-book","role":"create","label":"New book"},
+ "props":{"command":{"id":"create-book","role":"create","label":"New book"}},
  "to":"/books/new","intent":"task"}
 ```
 
