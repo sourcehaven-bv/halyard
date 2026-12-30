@@ -38,6 +38,8 @@ type Page struct {
 	// Menu is the path of the menu page of this screen (spec 10.6). Empty:
 	// the shell's. It counts only on the page of a screen.
 	Menu string `json:"menu,omitempty"`
+	// CommandPath names the live page of application actions (spec 10.7).
+	CommandPath string `json:"commands,omitempty"`
 	// Decor holds decorations of the page, drawn with its title (spec
 	// 20.4).
 	Decor []Decoration `json:"decor,omitempty"`
@@ -339,6 +341,8 @@ type Shell struct {
 	Home    string `json:"home,omitempty"`
 	// Menu is the path of the menu page (spec 10.6). See [Page.Menu].
 	Menu string `json:"menu,omitempty"`
+	// CommandPath names the live page of application actions (spec 10.7).
+	CommandPath string `json:"commands,omitempty"`
 	// Regions are the regions of screens whose page declares none (spec
 	// 10.2).
 	Regions []Region `json:"regions,omitempty"`

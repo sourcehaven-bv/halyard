@@ -1845,6 +1845,35 @@ describe("<halyard-app> shell", () => {
     };
     const rows = (): string[] => [...app.querySelectorAll(".hy-palette-list li[role=option]")].map((li) => [...li.querySelectorAll("bdi")].map((b) => b.textContent).join(" "));
 
+    it("keeps a dedicated command search local even after replacing all text", async () => {
+      server.shell = { ...shell, search: "/search", commands: "/list" };
+      await mount(a => { a.routing = "memory"; });
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "P", ctrlKey: true, shiftKey: true, bubbles: true }));
+      await settle(app);
+      type(app.querySelector<HTMLInputElement>(".hy-palette-input")!, "private");
+      await pause();
+      expect(server.fetched.some(p => p.startsWith("/search?"))).toBe(false);
+    });
+
+    it("uses the current command page and never sends command queries to record search", async () => {
+      server.shell = { ...shell, search: "/search", commands: "/old" };
+      server.pages["/list"] = { ...server.pages["/list"]!, commands: "/ops" };
+      server.pages["/ops"] = page("/ops", { actions: [
+        { id: "add", label: "Add", kind: "open", to: "/books", scope: { level: "page" },
+          props: { command: { id: "book", role: "create", label: "New book" } } },
+      ] });
+      server.pages["/books"] = page("/books", { title: "Books" });
+      await mount(a => { a.routing = "memory"; });
+      const field = await openPalette();
+      type(field, ">book");
+      await pause();
+      expect(server.fetched.some(p => p.startsWith("/search?"))).toBe(false);
+      expect(rows()).toEqual(["New book Actions"]);
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      await settle(app);
+      expect(titles(app)).toContain("Books");
+    });
+
     it("lists only found items and opens one as a drill", async () => {
       server.shell = { ...shell, search: "/search" };
       server.pages["/search"] = found;

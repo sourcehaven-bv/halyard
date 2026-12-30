@@ -76,6 +76,7 @@ final class TokenSource: @unchecked Sendable {
 
 /// `HalyardApp` for one server.
 private struct HalyardRoot: View {
+    @Environment(\.nativeCommandMenus) private var nativeMenus
     /// Kept in state with the queue and prefetcher, which use it.
     @State private var client: HalyardClient?
     @State private var tokens: TokenSource
@@ -172,7 +173,10 @@ private struct HalyardRoot: View {
             let host = Host(client: client, queue: queue, renderers: renderers, navigator: navigator, epoch: epoch,
                 moves: moves, prefetcher: prefetcher, visiblePrefetch: visiblePrefetch, early: early)
             layout(host, client)
-                .background { MenuKeyShortcuts(page: keyPage, open: keyOpen) }
+                #if os(macOS)
+                .modifier(ApplicationCommandHost(host: host, shell: shell))
+                #endif
+                .background { if !nativeMenus { MenuKeyShortcuts(page: keyPage, open: keyOpen) } }
                 #if DEBUG
                 .background { ReviewShortcut() }
                 #endif

@@ -177,3 +177,19 @@ export function menuNavigate(stack: readonly Screen[], e: Pick<MenuEntry, "path"
   if (e.action.intent === "task") return navigate(stack, { to: e.path, intent: "task" }, "");
   return [{ path: e.path }];
 }
+
+/** The live application commands page (10.7), scoped like the menu. */
+export function commandsOf(shell: Shell | null | undefined, page: Page | null | undefined): string | null {
+  for (const path of [page?.commands, shell?.commands]) {
+    if (typeof path === "string" && validPath(path)) return path;
+  }
+  return null;
+}
+
+/** Optional presentation hints. The action id and scope still govern dispatch. */
+export function commandHint(a: Action): { id?: string; role?: string; label?: string; group?: string } | undefined {
+  const hint = a.props?.command;
+  if (!hint || typeof hint !== "object" || Array.isArray(hint)) return;
+  const fields = Object.entries(hint).filter(([, value]) => typeof value === "string");
+  return Object.fromEntries(fields);
+}

@@ -267,6 +267,9 @@ func (m *model) failed(rg *region) {
 
 // regionOf returns the region that shows pv, or nil.
 func (m *model) regionOf(pv *pageView) *region {
+	if m.commands.resource != nil && m.commands.resource.pv == pv {
+		return m.commands.resource
+	}
 	for _, rg := range m.regions {
 		if rg.pv == pv {
 			return rg
@@ -344,6 +347,7 @@ func (m *model) followMenu() {
 		m.r.log.Warn("page menu breaks the path rules", "path", Line(clip(a.sess.Path(), 512)))
 	}
 	m.syncMenu(shell.MenuOf(m.shell, p))
+	m.commands.sync(m, halyard.CommandsOf(m.shell, p))
 }
 
 // syncMenu makes path the menu of the screen (spec 10.6). The menu is

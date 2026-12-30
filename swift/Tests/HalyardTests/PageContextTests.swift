@@ -458,3 +458,22 @@ import AppKit
     c.setTyped("in:q", .string("show"))
     #expect(c.pageActions.contains { $0.id == "save" })
 }
+
+#if os(macOS)
+@MainActor @Test func commandsRespectSourceAndSelection() async throws {
+    var p = board()
+    p.commands = "/project/commands"
+    p.actions?[4].props = ["command": .object(["role": .string("delete"), "label": .string("Delete board")])]
+    let (c, opened) = try await context(StubClient(p))
+    #expect(commandsOf(nil, p) == "/project/commands")
+    #expect(c.offeredCommands(application: true) { true }.map(\.title) == ["Delete board"])
+    c.commandSubjects = ["A"]
+    let open = try #require(c.offeredCommands(application: false) { true }.first)
+    c.commandSubjects = []
+    open.run()
+    #expect(opened().isEmpty)
+    c.commandSubjects = ["A"]
+    open.run()
+    #expect(opened().first?.0 == "/item/A")
+}
+#endif
