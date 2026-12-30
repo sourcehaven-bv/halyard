@@ -291,7 +291,9 @@ struct PageToolbar: ToolbarContent {
 
     @ViewBuilder private var items: some View {
         let session = context.session
-        let actions = context.toolbarActions
+        let actions = context.toolbarActions.filter { a in
+            !nativeMenus || a.props?["menu"] == nil || a.commandHint()?.role != "create"
+        }
         Group {
             if !session.pending.isEmpty { ProgressView().accessibilityLabel(s(.sending)) }
             ForEach(actionGroups(actions.filter { $0.weight == "main" || $0.props?["menu"]?.stringValue != nil })) { g in

@@ -9,6 +9,8 @@ public struct ApplicationCommand: Identifiable {
     public let title: String
     public let role: String?
     public let group: String?
+    public enum Source { case subject, page, application, host }
+    public var source: Source = .page
     public let selected: Bool
     public let run: @MainActor () -> Void
 }
@@ -103,7 +105,7 @@ extension PageContext {
                 result.append(ApplicationCommand(id: "bulk/" + action.id.string,
                     title: bulkLabel(action.label, subjects.count), role: action.commandHint()?.role, group: nil, selected: false) {
                         [weak self] in
-                        guard let self, active(), selecting, bulkEntries.contains(where: { $0.action == action }) else { return }
+                        guard let self, active(), selecting, bulkEntries.contains(where: { $0.action == action && $0.subjects == subjects }) else { return }
                         performBulk(action, shown: subjects)
                     })
             }
@@ -118,7 +120,8 @@ extension PageContext {
             let local = (application ? "app/" : "page/") + (target?.string ?? "") + "/" + a.id.string
             let title = hint?.label ?? ""
             result.append(ApplicationCommand(id: identity.isEmpty ? local : "named/" + identity,
-                title: title.isEmpty ? a.label : title, role: hint?.role, group: hint?.group, selected: false) { [weak self] in
+                title: title.isEmpty ? a.label : title, role: hint?.role, group: hint?.group,
+                source: application ? .application : (target == nil ? .page : .subject), selected: false) { [weak self] in
                     guard let self, active(), !selecting, !held, session.gone == nil, session.page?.position == position else { return }
                     if let target {
                         guard commandSubjects == [target], blockActions(target).contains(a) else { return }
@@ -166,8 +169,8 @@ struct ApplicationCommandHost: ViewModifier {
         var seen = Set<String>()
         set.actions = offers.filter { seen.insert($0.id).inserted }
         set.actions += local.map { item in
-            ApplicationCommand(id: "host/" + item.id, title: item.title, role: nil, group: nil, selected: false) {
-                if available { item.run() }
+            ApplicationCommand(id: "host/" + item.id, title: item.title, role: nil, group: nil, source: .host, selected: false) {
+                if available, sources.screen === screen { item.run() }
             }
         }
         if let menu = nav.menuPage, let resolver = try? Resolver(menu) {
@@ -175,7 +178,7 @@ struct ApplicationCommandHost: ViewModifier {
             set.destinations = resolver.menuEntries().map { entry in
                 ApplicationCommand(id: "go/" + entry.id.string, title: entry.label, role: "open",
                     group: nil, selected: current?.id == entry.id) {
-                    if available, nav.menuPage == menu { nav.openMenuEntry(entry) }
+                    if available, sources.screen === screen, nav.menuPage == menu { nav.openMenuEntry(entry) }
                 }
             }
         }
@@ -211,7 +214,7 @@ struct ApplicationCommandHost: ViewModifier {
                 command?.run()
             }) {
                 if let commands {
-                    CommandPalette(initial: query ?? "", commands: commands, shell: shell, host: host) {
+                    CommandPalette(commandsOnly: query == ">", commands: commands, shell: shell, host: host) {
                         pending = $0
                         query = nil
                     }
@@ -223,7 +226,7 @@ struct ApplicationCommandHost: ViewModifier {
 }
 
 private struct CommandPalette: View {
-    let initial: String
+    let commandsOnly: Bool
     let commands: ApplicationCommands
     let shell: Shell?
     let host: Host
@@ -235,8 +238,9 @@ private struct CommandPalette: View {
     @Environment(\.dismiss) private var dismiss
 
     private var matches: [ApplicationCommand] {
-        let only = text.hasPrefix(">")
-        let needle = String(text.dropFirst(only ? 1 : 0)).trimmingCharacters(in: .whitespaces)
+        let input = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let only = commandsOnly || input.hasPrefix(">")
+        let needle = String(input.dropFirst(input.hasPrefix(">") ? 1 : 0)).trimmingCharacters(in: .whitespaces)
         let local = commands.actions + (only ? [] : commands.destinations)
         let hits = results.enumerated().map { index, result in
             ApplicationCommand(id: "hit/\\(index)", title: result.label, role: nil, group: result.detail, selected: false) {
@@ -251,7 +255,7 @@ private struct CommandPalette: View {
         VStack(spacing: 0) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search or type > for commands", text: $text)
+                TextField(commandsOnly ? "Find a command" : "Search or type > for commands", text: $text)
                     .textFieldStyle(.plain).font(.title3).focused($focused)
                     .onSubmit { if let item = rows.first(where: { $0.id == selection }) ?? rows.first { choose(item) } }
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -270,7 +274,7 @@ private struct CommandPalette: View {
             }
         }
         .frame(width: 520, height: 390)
-        .onAppear { text = initial; focused = true }
+        .onAppear { focused = true }
         .onMoveCommand { direction in
             guard !rows.isEmpty, direction == .up || direction == .down else { return }
             let i = rows.firstIndex { $0.id == selection } ?? -1
@@ -279,7 +283,7 @@ private struct CommandPalette: View {
         .task(id: text) {
             selection = nil
             results = []
-            guard !text.hasPrefix(">"), let path = searchPath(shell, query: text) else { return }
+            guard !commandsOnly, !text.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix(">"), let path = searchPath(shell, query: text) else { return }
             try? await Task.sleep(for: .milliseconds(200))
             guard !Task.isCancelled else { return }
             let page = try? await host.client.page(path)

@@ -179,6 +179,7 @@ interface PaneRegion {
 
 /** The open find dialog: the typed text, the active row and the item search of spec 10.5. */
 interface Palette {
+  commandsOnly: boolean;
   viewError?: boolean;
   query: string;
   at: number;
@@ -2650,7 +2651,7 @@ export class HalyardAppElement extends LitElement {
     p.timer = null;
     p.abort?.abort();
     p.abort = null;
-    const path = text.trimStart().startsWith(">") ? null : searchPath(this.shell, text);
+    const path = p.commandsOnly || text.trimStart().startsWith(">") ? null : searchPath(this.shell, text);
     if (!path || !this.client) {
       Object.assign(p, { searched: "", results: [], searching: false, failed: false });
       return;
@@ -2685,7 +2686,7 @@ export class HalyardAppElement extends LitElement {
   }
 
   private openPalette(query = ""): void {
-    this.palette = { query, at: 0, searched: "", results: [], searching: false, failed: false, timer: null, abort: null };
+    this.palette = { commandsOnly: query === ">", query, at: 0, searched: "", results: [], searching: false, failed: false, timer: null, abort: null };
     this.requestUpdate();
   }
 
@@ -2703,7 +2704,7 @@ export class HalyardAppElement extends LitElement {
       p.at = 0;
       this.requestUpdate();
     };
-    const commandsOnly = p.query.trimStart().startsWith(">");
+    const commandsOnly = p.commandsOnly || p.query.trimStart().startsWith(">");
     if ((this.navigationTools || this.commandPath) && screen?.entry.intent !== "task") {
       const query = p.query.trim().replace(/^>\s*/, "").toLocaleLowerCase();
       const matches = (label: string) => label.toLocaleLowerCase().includes(query);
