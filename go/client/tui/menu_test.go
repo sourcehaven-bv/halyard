@@ -282,3 +282,23 @@ func TestMenuScreenLeavesDetailAvailable(t *testing.T) {
 	h.key("q")
 	h.until("All caught up")
 }
+
+func TestCommandResource(t *testing.T) {
+	s := menuServer()
+	s.shell.Commands = "/ops"
+	s.pages["/ops"] = testPage("/ops", "Ops")
+	s.pages["/ops"].Actions = []halyard.Action{{ID: "add", Kind: "open", Label: "Add", Scope: halyard.Scope{Level: "page"}, Intent: "task", To: "/x", Command: &halyard.Command{Role: "create", Label: "New book"}}}
+	h := newMulti(t, s, nil)
+	h.until("Alpha")
+	h.wait(func() bool { p := h.m.commandSource(); return p != nil && p.page != nil })
+	h.m.commandPalette()
+	h.until("New book")
+	h.key("enter")
+	h.until("Xray")
+	if h.m.top().intent != "task" {
+		t.Fatal("command lost task intent")
+	}
+	if h.m.commandSource() != nil {
+		t.Fatal("task exposed underlying commands")
+	}
+}

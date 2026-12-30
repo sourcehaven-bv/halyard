@@ -139,6 +139,7 @@ public final class PageContext {
     /// Bulk selection (spec 6.8).
     var selecting = false
     /// Set it with `setSelection`, which keeps one group key (spec 6.8).
+    var commandSubjects: Set<ID> = []
     private(set) var selection: Set<ID> = []
     var bulkConfirm: BulkConfirm?
     /// Images of server paths by size and path, loading or loaded.

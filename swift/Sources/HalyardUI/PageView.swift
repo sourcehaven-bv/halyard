@@ -203,6 +203,9 @@ public struct PageView: View {
             context.openLink(url)
             return .handled
         })
+        #if os(macOS)
+        .modifier(CommandRegistration(context: context, held: held))
+        #endif
         .environment(context)
     }
 }
@@ -276,6 +279,7 @@ private struct TaskKey: Hashable {
 /// The page actions in the toolbar: `main` actions as buttons, the rest in a
 /// menu. Bulk actions add a select button.
 struct PageToolbar: ToolbarContent {
+    @Environment(\.nativeCommandMenus) private var nativeMenus
     @Environment(\.halyardStrings) private var s
     @Environment(PageContext.self) private var context
     /// The page is kept on view while the next one loads: its actions are off.
@@ -315,7 +319,7 @@ struct PageToolbar: ToolbarContent {
 
     private func shortcut(_ a: Action) -> KeyboardShortcut? {
         // A key never runs a vocabulary kind (spec 6.1.4).
-        guard let k = a.key, a.kind.flatMap({ TypeName($0) }) == nil, k.count == 1, let c = k.first, c.isLetter || c.isNumber else { return nil }
+        guard !nativeMenus, let k = a.key, a.kind.flatMap({ TypeName($0) }) == nil, k.count == 1, let c = k.first, c.isLetter || c.isNumber else { return nil }
         return KeyboardShortcut(KeyEquivalent(c), modifiers: .command)
     }
 }
@@ -754,7 +758,7 @@ struct ConnectionNotice: View {
 }
 
 /// Asks an action's `confirm` question before it runs (spec 6.1.5).
-private struct ActionConfirmDialog: ViewModifier {
+struct ActionConfirmDialog: ViewModifier {
     let context: PageContext
 
     func body(content: Content) -> some View {

@@ -32,7 +32,7 @@ const maxDepth = 64
 
 // Keys the app uses itself. An action whose key clashes is still in its
 // menu, without the key.
-var reserved = []string{"j", "k", "up", "down", "enter", "a", "p", "e", "r", "q", "esc", "backspace", "tab", "shift+tab", "?", "g", "G", "ctrl+c", "space", "/", "ctrl+b", "ctrl+n", "f6", "v", "pgup", "pgdown", "ctrl+d", "ctrl+u", "home", "end", ":", "ctrl+k", "m", "[", "]", "alt+left", "alt+right"}
+var reserved = []string{"j", "k", "up", "down", "enter", "a", "p", "e", "r", "q", "esc", "backspace", "tab", "shift+tab", "?", "g", "G", "ctrl+c", "space", "/", "ctrl+b", "ctrl+n", "f6", "v", "pgup", "pgdown", "ctrl+d", "ctrl+u", "home", "end", ":", "ctrl+k", "ctrl+p", "m", "[", "]", "alt+left", "alt+right"}
 
 // appKeys are the keys the app handles before a lens sees them.
 var appKeys = []string{"enter", "a", "p", "e", "r", "esc", "backspace", "space", "/", "v", "m", "alt+left", "alt+right"}
@@ -245,6 +245,7 @@ func (r row) id() string {
 
 //plimsoll:max-methods=230
 type model struct {
+	commands    *region
 	hideSidebar bool
 	// anchor is the last screen of the stack that is not a task, at index
 	// anchorAt, for transient regions (spec 10.2.4).
@@ -750,6 +751,11 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	case changedMsg:
+		if m.commands != nil && msg.pv == m.commands.pv {
+			msg.pv.notified.Store(false)
+			m.refresh(msg.pv)
+			return m, nil
+		}
 		msg.pv.notified.Store(false)
 		if rg := m.regionOf(msg.pv); rg != nil {
 			m.refresh(msg.pv)
@@ -962,6 +968,9 @@ func (m *model) key(k tea.KeyPressMsg) tea.Cmd {
 	case "q":
 		_, run := m.qAction()
 		return run()
+	case "ctrl+p":
+		m.commandPalette()
+		return nil
 	case "?":
 		m.openHelp()
 		return nil
@@ -2087,6 +2096,7 @@ const helpText = `Keys
   p            page actions
   space        select for a bulk action
   /            filter
+  ctrl+p       commands
   : or ctrl+k  search items
   r            reload
   esc          close an open overlay or detail page, else

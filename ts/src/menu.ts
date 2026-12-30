@@ -177,3 +177,11 @@ export function menuNavigate(stack: readonly Screen[], e: Pick<MenuEntry, "path"
   if (e.action.intent === "task") return navigate(stack, { to: e.path, intent: "task" }, "");
   return [{ path: e.path }];
 }
+
+/** The live application commands page (10.7), scoped like the menu. */
+export function commandsOf(shell: Shell | null | undefined, page: Page | null | undefined): string | null {
+  for (const path of [page?.commands, shell?.commands]) {
+    if (typeof path === "string" && validPath(path)) return path;
+  }
+  return null;
+}

@@ -28,6 +28,7 @@ public struct Page: Codable, Equatable, Sendable {
     /// The path of this screen's menu page, in place of the shell's (spec
     /// 10.6). `menuOf` gives the menu a client uses.
     public var menu: String?
+    public var commands: String?
     /// Decorations of the page, drawn with its title where it heads the
     /// screen (spec 20.4). A list that does not decode reads as absent.
     public var decor: [Decoration]?
@@ -59,6 +60,7 @@ public struct Page: Codable, Equatable, Sendable {
         warnings = try c.decodeIfPresent([Problem].self, forKey: .warnings)
         facts = (try? c.decodeIfPresent(JSONValue.self, forKey: .facts))?.arrayValue
         regions = try c.decodeIfPresent([Region].self, forKey: .regions)
+        commands = try? c.decodeIfPresent(String.self, forKey: .commands)
         menu = (try? c.decodeIfPresent(String.self, forKey: .menu)) ?? nil
         decor = (try? c.decodeIfPresent([Decoration].self, forKey: .decor)) ?? nil
     }
@@ -156,6 +158,7 @@ public struct Action: Codable, Equatable, Sendable, Identifiable {
     public var weight: String?
     public var scope: Scope
     public var key: String?
+    public var command: CommandHint?
     /// Kind submit: a question asked before sending (spec 6.1.5).
     public var confirm: String?
     public var touches: [ID]?
@@ -369,6 +372,7 @@ public struct Shell: Codable, Equatable, Sendable {
     public var home: String?
     /// The path of the menu page (spec 10.6). `menuOf` gives the menu a client uses.
     public var menu: String?
+    public var commands: String?
     /// The regions of screens whose page declares none (spec 10.2).
     public var regions: [Region]?
     /// The user's language, a BCP 47 tag (spec 10).

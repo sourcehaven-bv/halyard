@@ -6,6 +6,7 @@ import {
   currentEntry,
   HalyardClient,
   mainEntries,
+  commandsOf,
   menuEntries,
   menuKeys,
   menuOf,
@@ -309,6 +310,8 @@ export class HalyardAppElement extends LitElement {
   private tracker: RegionTracker | null = null;
   /** The menu page of the current screen, or null when it has none (spec 10.6). */
   private menu: MenuView | null = null;
+  private commands: MenuView | null = null;
+  private commandPath: string | null = null;
   /** The path and position of the menu page last checked for problems. */
   private menuChecked: string | null = null;
   /** The last menu page shown, kept on view while the menu of a new screen loads. */
@@ -728,6 +731,7 @@ export class HalyardAppElement extends LitElement {
       this.hold(v);
     }
     this.regionViews.clear();
+    this.syncCommands(null);
     this.closeMenu();
     this.heldMenu = null;
     this.activeArea = undefined;
@@ -1315,7 +1319,7 @@ export class HalyardAppElement extends LitElement {
 
   /** The menu page is not a stack entry: it sends no stack, and its navigation resets the screen stack (spec 10.6). */
   private menuHost(session: PageSession): ScreenHost {
-    const shown = (): boolean => this.menu?.ctx.session === session;
+    const shown = (): boolean => this.menu?.ctx.session === session || this.commands?.ctx.session === session;
     return this.withFiles({
       ...this.services,
       navigate: (n) => shown() && this.menuNav(n),
@@ -1325,6 +1329,33 @@ export class HalyardAppElement extends LitElement {
       openRegion: (a, to, _from, subject) => shown() && (this.menuInPlace(to) || this.menuRegion(a, to, subject)),
       inPlace: (to) => shown() && this.menuInPlace(to),
     });
+  }
+
+  private syncCommands(path: string | null): void {
+    this.commandPath = path;
+    // A menu can double as the commands resource. Share its live subscription.
+    const distinct = path === this.menu?.base ? null : path;
+    if ((this.commands?.base ?? null) === distinct) return;
+    if (this.commands) {
+      this.commands.watch?.abort();
+      this.commands.ctx.session.close();
+      this.forget(this.commands.ctx);
+      this.commands = null;
+    }
+    if (distinct && this.queue) {
+      const session = new PageSession(this.queue, distinct, this.sessionOptions());
+      const ctx = new PageContext("hy-commands", session, this.renderers, this.menuHost(session));
+      this.commands = { base: distinct, ctx, watch: null };
+      session.subscribe(() => this.requestUpdate());
+      this.watchCommands();
+    }
+  }
+
+  private watchCommands(): void {
+    const v = this.commands;
+    if (!v || v.watch || document.visibilityState === "hidden") return;
+    v.watch = new AbortController();
+    void this.watchView(v, v.watch.signal);
   }
 
   /**
@@ -1449,11 +1480,14 @@ export class HalyardAppElement extends LitElement {
         v.watch?.abort();
         v.watch = null;
       }
+      this.commands?.watch?.abort();
+      if (this.commands) this.commands.watch = null;
       this.menu?.watch?.abort();
       if (this.menu) this.menu.watch = null;
     } else {
       this.sync();
       this.syncRegions();
+      this.watchCommands();
       this.watchMenu();
     }
   }
@@ -1852,6 +1886,7 @@ export class HalyardAppElement extends LitElement {
     if (under?.ctx.session.page && !under.ctx.session.gone) {
       this.reportMenu(`page ${under.ctx.session.page.path}`, menuPathProblems(under.ctx.session.page));
       this.syncMenu(menuOf(this.shell, under.ctx.session.page));
+      this.syncCommands(commandsOf(this.shell, under.ctx.session.page));
       if (s === under) this.syncNavigation(under.ctx.session.page);
     }
     // A menu page is checked once per position it arrives at.
@@ -2501,15 +2536,17 @@ export class HalyardAppElement extends LitElement {
       this.closeMenuView(true);
       return;
     }
-    if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === "k") {
+    const commandsOnly = e.shiftKey && e.key.toLowerCase() === "p";
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.key.toLowerCase() === "k" || commandsOnly)) {
       // Without a usable search the browser keeps its own Ctrl-K.
-      if (this.presenting || (!this.palette && !this.navigationTools && !searchPath(this.shell, "x"))) return;
+      if (this.presenting || (!this.palette && !this.navigationTools && !this.commandPath && !searchPath(this.shell, "x"))) return;
       const busy = this.keyScreen()?.ctx;
       // A palette over an open form could replace it and lose its edits.
+      if (this.querySelector("dialog[open]") && !this.palette) return;
       if (busy?.targets || busy?.confirming || busy?.markChoice || [...this.regionViews.values()].some((v) => v.ctx.targets || v.ctx.confirming || v.ctx.markChoice)) return;
       e.preventDefault();
       if (this.palette) this.closePalette();
-      else this.openPalette();
+      else this.openPalette(commandsOnly ? ">" : "");
       this.requestUpdate();
       return;
     }
@@ -2612,7 +2649,7 @@ export class HalyardAppElement extends LitElement {
     p.timer = null;
     p.abort?.abort();
     p.abort = null;
-    const path = searchPath(this.shell, text);
+    const path = text.trimStart().startsWith(">") ? null : searchPath(this.shell, text);
     if (!path || !this.client) {
       Object.assign(p, { searched: "", results: [], searching: false, failed: false });
       return;
@@ -2646,8 +2683,8 @@ export class HalyardAppElement extends LitElement {
     else nav.reset(path);
   }
 
-  private openPalette(): void {
-    this.palette = { query: "", at: 0, searched: "", results: [], searching: false, failed: false, timer: null, abort: null };
+  private openPalette(query = ""): void {
+    this.palette = { query, at: 0, searched: "", results: [], searching: false, failed: false, timer: null, abort: null };
     this.requestUpdate();
   }
 
@@ -2665,25 +2702,48 @@ export class HalyardAppElement extends LitElement {
       p.at = 0;
       this.requestUpdate();
     };
-    if (this.navigationTools) {
-      const query = p.query.trim().toLocaleLowerCase();
+    const commandsOnly = p.query.trimStart().startsWith(">");
+    if ((this.navigationTools || this.commandPath) && screen?.entry.intent !== "task") {
+      const query = p.query.trim().replace(/^>\s*/, "").toLocaleLowerCase();
       const matches = (label: string) => label.toLocaleLowerCase().includes(query);
       for (const v of saved) {
-        if (query && matches(v.name)) items.push({ label: v.name, path: v.path, detail: msg("savedView") });
+        if (!commandsOnly && query && matches(v.name)) items.push({ label: v.name, path: v.path, detail: msg("savedView") });
       }
-      items.push(...this.navigationTools.recent().filter(i => matches(i.label)));
+      if (!commandsOnly && this.navigationTools) items.push(...this.navigationTools.recent().filter(i => matches(i.label)));
       const visible = [...this.regionViews.values()].filter(v => !v.older && this.tracker?.get(v.id)?.stack.length);
       const ctx = visible.at(-1)?.ctx ?? this.keyScreen()?.ctx;
-      if (ctx) for (const a of ctx.pageActions()) {
-        if (!a.label || a.form || !matches(a.label)) continue;
-        items.push({ label: a.label, path: "", detail: msg("actions"), run: () => ctx.perform(a) });
+      const global = this.commandPath ? (this.commands ?? this.menu)?.ctx : undefined;
+      const seen = new Set<string>();
+      for (const [source, subject] of [[ctx, ctx?.selection ?? null], [ctx, undefined], [global, undefined]] as const) {
+        if (subject === null || subject === "") continue;
+        if (!source || source.session.gone || !ready(source)) continue;
+        const origin = source.session.page;
+        for (const a of subject ? source.blockActions(subject) : source.pageActions()) {
+          if (a.form || (source === global && (!a.command || !["open", "submit"].includes(a.kind ?? "")))) continue;
+          const hint = a.command;
+          const label = typeof hint?.label === "string" && hint.label || a.label;
+          if (!label) continue;
+          if (typeof hint?.id === "string" && hint.id) {
+            if (seen.has(hint.id)) continue;
+            seen.add(hint.id);
+          }
+          if (!matches(label)) continue;
+          const detail = typeof hint?.group === "string" && hint.group || msg("actions");
+          items.push({ label, path: "", detail, run: () => {
+            if (this.keyScreen() !== screen || source.session.page !== origin || source.session.gone) return;
+            if (source === global && (!this.commandPath || (this.commands ?? this.menu)?.ctx !== source)) return;
+            if (subject && source.selection !== subject) return;
+            const current = subject ? source.blockActions(subject) : source.pageActions();
+            if (current.some(x => x.id === a.id)) source.perform(a, subject);
+          } });
+        }
       }
-      for (const e of this.menuEntries()) {
+      if (!commandsOnly) for (const e of this.menuEntries()) {
         if (matches(e.label)) items.push({ label: e.label, path: e.path, detail: msg("menu"), run: () => this.chooseEntry(e) });
       }
     }
     if (p.searched === p.query) items.unshift(...p.results);
-    const typed = !!searchPath(this.shell, p.query);
+    const typed = !commandsOnly && !!searchPath(this.shell, p.query);
     const at = Math.min(p.at, Math.max(0, items.length - 1));
     const close = (): void => {
       this.closePalette();
@@ -3114,6 +3174,7 @@ export class HalyardAppElement extends LitElement {
       ${task ? this.dialogs(task.ctx, task.entry.key) : nothing}
       ${[...this.regionViews.entries()].map(([k, v]) => this.dialogs(v.ctx, k))}
       ${this.menu ? this.dialogs(this.menu.ctx, MENU_KEY) : nothing}
+      ${this.commands ? this.dialogs(this.commands.ctx, "hy-commands") : nothing}
       ${quotes.button()}
       <div class="hy-toasts" role="status" aria-live="polite">
         ${this.notes.map(

@@ -2390,8 +2390,8 @@ assistive technology. A client SHOULD let the user turn them off.
 The shell's `search` is the path of a **search page**: an ordinary page
 that lists the items whose title, id or other text matches a query. A
 client that offers a quick way to find an item, such as a command palette,
-uses it, and lists only the results. Menu entries and actions are not
-part of such a dialog: a menu that needs a search is too large.
+uses it for record results. A client MAY also show local commands and
+navigation entries (10.7). A command-only query MUST NOT be sent to search.
 
 **Query.** The client removes ASCII white space (U+0009, U+000A, U+000C,
 U+000D and U+0020) from both ends of the user's text.
@@ -2551,6 +2551,46 @@ current only on the screen `/`. It marks it with `aria-current` or the platform'
 equivalent. It does not mark an entry whose entry action has `region`. A
 link the client draws for such an entry still leads to its path as a
 screen, so opening it in a new window or tab opens a screen.
+
+### 10.7 Application commands
+
+The optional shell member `commands` names an ordinary page (10.1).
+The anchor screen may override it with its own `commands`, like `menu`.
+Ignore invalid paths. On a change of source drop the old offers immediately.
+A client may reuse a live menu at the same path. Never follow commands
+recursively. An absent, unavailable or gone resource offers nothing.
+It belongs to this application session only. A window is a host concern.
+
+An action may carry a `command` object with optional string hints:
+
+- `id` identifies an operation across pages of this application.
+  For duplicate nonempty ids, prefer the focused subject over the screen,
+  then the screen over the application, then the first in page order.
+  This does not change the wire action id or its subject.
+- `role` suggests create, edit, duplicate, delete, save, cancel, open,
+  back, home, refresh, find, search, filter, sort, import, export, print,
+  inspect, history, copy-link, settings or configure. Ignore unknown roles.
+- `label` is a standalone name, falling back to the action label.
+  `group` is a suggested grouping label. These strings are plain text.
+
+Only offered page actions of kind open or submit with a command hint and
+no form are application commands. Their origin for submission, confirmation
+and resolution is the commands page. They send no screen stack. Navigation
+follows menu navigation. Clients may also offer the current screen's
+actions and the focused item's actions locally. Never infer a bulk action.
+Recheck offers on activation. A modal task takes precedence over the
+underlying screen. Hints cannot grant permissions, invoke host functions
+or claim reserved shortcuts. Hosts choose shortcuts and presentation.
+
+For example, a shell can specify `"commands":"/ops"`. A screen in a
+different space can specify `"commands":"/work/ops"`. A page action on
+either resource may be:
+
+```json
+{"id":"book","kind":"open","scope":{"level":"page"},"label":"Add",
+ "command":{"id":"create-book","role":"create","label":"New book"},
+ "to":"/books/new","intent":"task"}
+```
 
 ## 11. HTTP binding
 

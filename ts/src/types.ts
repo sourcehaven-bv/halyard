@@ -27,6 +27,7 @@ export interface Page {
   regions?: Region[];
   /** The path of this screen's menu page (spec 10.6). Absent: the shell's. Ignored on a region or menu page. */
   menu?: string;
+  commands?: string;
   /** Decorations of the page, drawn with its title where it heads the screen (spec 20.4). */
   decor?: Decoration[];
 }
@@ -157,6 +158,7 @@ export interface Action {
   scope: Scope;
   /** A keyboard hint. Does not apply to vocabulary kinds (spec 6.1.4). */
   key?: string;
+  command?: { id?: string; role?: string; label?: string; group?: string };
   /** Kind submit: a question asked before sending (spec 6.1.5). */
   confirm?: string;
   /** Kind `submit`. */
@@ -304,6 +306,7 @@ export interface Shell {
   home?: string;
   /** The path of the menu page (spec 10.6). */
   menu?: string;
+  commands?: string;
   /** The regions of screens whose page declares none (spec 10.2). */
   regions?: Region[];
   /** The language of the user's interface, as a BCP 47 tag such as `nl` (spec 10). */
