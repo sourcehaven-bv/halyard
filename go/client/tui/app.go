@@ -245,7 +245,7 @@ func (r row) id() string {
 
 //plimsoll:max-methods=230
 type model struct {
-	commands    *region
+	commands    commandSet
 	hideSidebar bool
 	// anchor is the last screen of the stack that is not a task, at index
 	// anchorAt, for transient regions (spec 10.2.4).
@@ -751,7 +751,7 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	case changedMsg:
-		if m.commands != nil && msg.pv == m.commands.pv {
+		if m.commands.resource != nil && msg.pv == m.commands.resource.pv {
 			msg.pv.notified.Store(false)
 			m.refresh(msg.pv)
 			return m, nil
@@ -969,7 +969,7 @@ func (m *model) key(k tea.KeyPressMsg) tea.Cmd {
 		_, run := m.qAction()
 		return run()
 	case "ctrl+p":
-		m.commandPalette()
+		m.commands.show(m)
 		return nil
 	case "?":
 		m.openHelp()

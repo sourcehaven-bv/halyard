@@ -291,15 +291,15 @@ func TestCommandResource(t *testing.T) {
 	s.pages["/ops"].Actions[0].SetCommand(halyard.Command{Role: "create", Label: "New book"})
 	h := newMulti(t, s, nil)
 	h.until("Alpha")
-	h.wait(func() bool { p := h.m.commandSource(); return p != nil && p.page != nil })
-	h.m.commandPalette()
+	h.wait(func() bool { p := h.m.commands.source(h.m); return p != nil && p.page != nil })
+	h.key("ctrl+p")
 	h.until("New book")
 	h.key("enter")
 	h.until("Xray")
 	if h.m.top().intent != "task" {
 		t.Fatal("command lost task intent")
 	}
-	if h.m.commandSource() != nil {
+	if h.m.commands.source(h.m) != nil {
 		t.Fatal("task exposed underlying commands")
 	}
 }

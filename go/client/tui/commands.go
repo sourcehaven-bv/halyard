@@ -9,29 +9,31 @@ import (
 
 // The command page has the navigation behaviour of a menu but takes no
 // space and never participates in the focus ring.
-func (m *model) syncCommands(path string) {
+type commandSet struct{ resource *region }
+
+func (cs *commandSet) sync(m *model, path string) {
 	if menu := m.menuRegion(); menu != nil && path == menu.entry.Path {
 		path = ""
 	}
-	if m.commands != nil {
-		if m.commands.entry.Path == path {
+	if cs.resource != nil {
+		if cs.resource.entry.Path == path {
 			return
 		}
-		m.commands.pv.close()
-		m.commands = nil
+		cs.resource.pv.close()
+		cs.resource = nil
 	}
 	if path != "" {
-		m.commands = &region{entry: halyard.Region{ID: "_commands", Path: path}, rule: shell.RegionReset, pv: m.newPageView(path, "_commands")}
+		cs.resource = &region{entry: halyard.Region{ID: "_commands", Path: path}, rule: shell.RegionReset, pv: m.newPageView(path, "_commands")}
 	}
 }
 
-func (m *model) commandSource() *pageView {
+func (cs *commandSet) source(m *model) *pageView {
 	anchor := m.anchorPV()
 	if anchor == nil || anchor.page == nil || m.top() != anchor {
 		return nil
 	}
 	path := halyard.CommandsOf(m.shell, anchor.page)
-	for _, rg := range []*region{m.commands, m.menuRegion()} {
+	for _, rg := range []*region{cs.resource, m.menuRegion()} {
 		if path != "" && rg != nil && rg.entry.Path == path {
 			return rg.pv
 		}
@@ -39,7 +41,7 @@ func (m *model) commandSource() *pageView {
 	return nil
 }
 
-func (m *model) commandPalette() {
+func (cs *commandSet) show(m *model) {
 	pv := m.focusedPV()
 	if pv == nil || pv.res == nil || m.top() != m.anchorPV() {
 		return
@@ -78,7 +80,7 @@ func (m *model) commandPalette() {
 					return nil
 				}
 				if global {
-					if src != m.commandSource() {
+					if src != m.commands.source(m) {
 						return nil
 					}
 					if a.Kind == "open" {
@@ -99,7 +101,7 @@ func (m *model) commandPalette() {
 		add(pv, pv.blockActions(r.id()), r.id(), false)
 	}
 	add(pv, pv.pageActions(), pv.page.Subject, false)
-	if src := m.commandSource(); src != nil && src != pv && src.res != nil {
+	if src := m.commands.source(m); src != nil && src != pv && src.res != nil {
 		add(src, src.pageActions(), src.page.Subject, true)
 	}
 	for _, entry := range m.menuEntries() {
