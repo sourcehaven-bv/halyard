@@ -213,6 +213,15 @@ private struct HalyardRoot: View {
         }
     }
 
+    private func connectionFailure(_ client: HalyardClient) -> some View {
+        ContentUnavailableView {
+            Label(s(.cannotReach), systemImage: "wifi.exclamationmark")
+        } actions: {
+            Button(s(.tryAgain)) { Task { await load(client) } }
+            if let settings { Button(s(.settings), action: settings) }
+        }
+    }
+
     @ViewBuilder
     private func split(_ host: Host, _ client: HalyardClient) -> some View {
         NavigationSplitView(columnVisibility: $visibility, preferredCompactColumn: $column) {
@@ -235,12 +244,7 @@ private struct HalyardRoot: View {
                     .onChange(of: navigator.regionStacks) { trailingHidden = false }
                     .onChange(of: navigator.regions) { trailingHidden = false }
             } else if failed {
-                ContentUnavailableView {
-                    Label(s(.cannotReach), systemImage: "wifi.exclamationmark")
-                } actions: {
-                    Button(s(.tryAgain)) { Task { await load(client) } }
-                    if let settings { Button(s(.settings), action: settings) }
-                }
+                connectionFailure(client)
             } else {
                 LoadingPlaceholder()
             }
@@ -260,7 +264,10 @@ private struct HalyardRoot: View {
     @ViewBuilder
     private func layout(_ host: Host, _ client: HalyardClient) -> some View {
         #if os(iOS)
-        if #available(iOS 18, *), UIDevice.current.userInterfaceIdiom == .phone, !navigator.stack.isEmpty {
+        // Before the shell arrives a collapsed split view would show an empty sidebar.
+        if UIDevice.current.userInterfaceIdiom == .phone, navigator.stack.isEmpty {
+            if failed { connectionFailure(client) } else { LoadingPlaceholder() }
+        } else if #available(iOS 18, *), UIDevice.current.userInterfaceIdiom == .phone {
             let tabs = phoneTabs
             Group {
                 if tabs.main.isEmpty, stacks.menu == nil, searchPath(shell, query: "x") == nil {
