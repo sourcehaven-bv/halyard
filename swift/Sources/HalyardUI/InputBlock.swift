@@ -325,6 +325,12 @@ struct InputBlock: View {
         case "boolean":
             Toggle(isOn: Binding(get: { value.boolValue ?? false }, set: { pick(.bool($0)) })) { label }
         case "date":
+            #if os(iOS)
+            CalendarField(label: label, selected: value.stringValue.flatMap(date),
+                          required: input.required || presentation == .required) { chosen in
+                pick(.string(chosen.map(day) ?? ""))
+            }
+            #else
             if let chosen = value.stringValue, !chosen.isEmpty {
                 HStack {
                     DatePicker(selection: Binding(
@@ -344,6 +350,7 @@ struct InputBlock: View {
                     label
                 }
             }
+            #endif
         case "number":
             // Number values are strings as the user entered them (spec 6.5.1).
             lineField(label) {
@@ -578,6 +585,62 @@ struct AutosaveMark: View {
         }
     }
 }
+
+#if os(iOS)
+/// The switch controls presence. The label controls disclosure, so closing
+/// the calendar never clears a selected day.
+private struct CalendarField: View {
+    let label: Text
+    let selected: Date?
+    let required: Bool
+    let commit: (Date?) -> Void
+    @State private var expanded = false
+    @State private var previous: Date?
+
+    private func enable(_ on: Bool) {
+        if let selected { previous = selected }
+        commit(on ? previous ?? Date() : nil)
+        expanded = on
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button {
+                    if selected == nil { enable(true) }
+                    else { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "calendar").foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            label.foregroundStyle(.primary)
+                            if let selected {
+                                Text(selected, style: .date).font(.subheadline).foregroundStyle(.tint)
+                            }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if !required {
+                    Toggle(isOn: Binding(get: { selected != nil }, set: enable)) { label }
+                        .labelsHidden().toggleStyle(.switch).fixedSize()
+                }
+            }
+            if expanded, let selected {
+                Divider()
+                DatePicker(selection: Binding(get: { selected }, set: { commit($0) }),
+                           displayedComponents: .date) { label }
+                    .datePickerStyle(.graphical).labelsHidden()
+            }
+        }
+        .onChange(of: selected) { _, value in
+            if value == nil { expanded = false }
+        }
+    }
+}
+#endif
 
 /// Parses `YYYY-MM-DD` as a day in the user's calendar.
 func date(_ s: String) -> Date? {
