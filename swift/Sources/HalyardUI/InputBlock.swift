@@ -624,7 +624,7 @@ private struct CalendarField: View {
                 }
                 .buttonStyle(.plain)
                 if !required {
-                    Toggle(isOn: Binding(get: { selected != nil }, set: enable)) { label }
+                    Toggle(isOn: Binding(get: { selected != nil }, set: { enable($0) })) { label }
                         .labelsHidden().toggleStyle(.switch).fixedSize()
                 }
             }
