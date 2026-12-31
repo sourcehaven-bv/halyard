@@ -276,6 +276,28 @@ private struct TaskKey: Hashable {
     let active: Bool
 }
 
+/// A compact toolbar gets one primary creation button. Move other create
+/// forms to overflow and omit only aliases with an explicit shared identity.
+func compactCreates(_ actions: [Action]) -> (visible: [Action], overflow: [Action]) {
+    func identity(_ action: Action) -> String? {
+        guard action.kind == "open", action.commandHint()?.role == "create",
+              let id = action.commandHint()?.id, !id.isEmpty else { return nil }
+        return id
+    }
+    let primary = Set(actions.filter { $0.weight == "main" && $0.props?["menu"] == nil }.compactMap(identity))
+    guard !primary.isEmpty else { return (actions, []) }
+    var visible: [Action] = []
+    var overflow: [Action] = []
+    for action in actions {
+        if let menu = action.props?["menu"]?.stringValue, !menu.isEmpty, let id = identity(action) {
+            if !primary.contains(id) { overflow.append(action) }
+        } else {
+            visible.append(action)
+        }
+    }
+    return (visible, overflow)
+}
+
 /// The page actions in the toolbar: `main` actions as buttons, the rest in a
 /// menu. Bulk actions add a select button.
 struct PageToolbar: ToolbarContent {
@@ -285,13 +307,34 @@ struct PageToolbar: ToolbarContent {
     /// The page is kept on view while the next one loads: its actions are off.
     var held = false
 
+    private var compactActions: Bool {
+        #if os(iOS)
+        true
+        #else
+        false
+        #endif
+    }
+
     var body: some ToolbarContent {
+        #if os(iOS)
+        if compactActions {
+            ToolbarItemGroup(placement: .secondaryAction) {
+                ForEach(compactCreates(context.toolbarActions).overflow) { action in
+                    Button { context.perform(action) } label: {
+                        Label(action.commandHint()?.label ?? action.label, systemImage: "plus")
+                    }
+                    .disabled(held)
+                }
+            }
+        }
+        #endif
         ToolbarItemGroup(placement: .primaryAction) { items.disabled(held) }
     }
 
     @ViewBuilder private var items: some View {
         let session = context.session
-        let actions = context.toolbarActions.filter { a in
+        let candidates = compactActions ? compactCreates(context.toolbarActions).visible : context.toolbarActions
+        let actions = candidates.filter { a in
             !nativeMenus || a.props?["menu"] == nil || a.commandHint()?.role != "create"
         }
         Group {
@@ -304,8 +347,12 @@ struct PageToolbar: ToolbarContent {
                         Text(verbatim: menu)
                     }
                 } else if let a = g.actions.first {
-                    Button { context.perform(a) } label: { Text(verbatim: a.label) }
-                        .keyboardShortcut(shortcut(a))
+                    Button { context.perform(a) } label: {
+                        if compactActions, a.commandHint()?.role == "create" {
+                            Label(a.commandHint()?.label ?? a.label, systemImage: "plus").labelStyle(.iconOnly)
+                        } else { Text(verbatim: a.label) }
+                    }
+                    .keyboardShortcut(shortcut(a))
                 }
             }
             if !context.bulkActions.isEmpty {
@@ -525,7 +572,7 @@ struct Nodes: View {
             PlacedRow(markup: m, nodes: nodes, layout: layout, level: level)
                 .padding(.leading, CGFloat(depth) * 16)
         } else {
-            ForEach(nodes.map { (keys.identity($0), $0) }, id: \.0) { _, n in
+            ForEach(nodes.filter(isVisible).map { (keys.identity($0), $0) }, id: \.0) { _, n in
                 if let b = n.block {
                     BlockRow(block: b).padding(.leading, CGFloat(depth) * 16)
                 } else if let m = n.markup, m.isLayout {
@@ -537,6 +584,15 @@ struct Nodes: View {
                 }
             }
         }
+    }
+
+    // A grouped Form reserves a row even when InputBlock returns EmptyView.
+    // Keep hidden inputs with validation problems reachable, as InputBlock does.
+    private func isVisible(_ node: TreeNode) -> Bool {
+        guard let block = node.block,
+              let input = FormInput(block), let form = context.resolver?.formOf(block.id),
+              context.presentation(form)[input.name] == .hidden else { return true }
+        return context.session.problems.contains { $0.path == "/values/" + input.name }
     }
 
     /// The layout that places m's children, or nil to draw them as rows: no

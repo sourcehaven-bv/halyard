@@ -200,9 +200,9 @@ struct InputBlock: View {
     @ViewBuilder
     private func lineField(_ label: Text, @ViewBuilder field: () -> some View) -> some View {
         #if os(iOS)
-        if !input.props.placeholder.isEmpty && !labelHidden {
+        if !labelHidden {
             VStack(alignment: .leading) {
-                label.accessibilityHidden(true)
+                label.font(.subheadline.weight(.medium)).accessibilityHidden(true)
                 field()
             }
         } else {
