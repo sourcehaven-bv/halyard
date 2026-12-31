@@ -635,6 +635,7 @@ private struct CalendarField: View {
                     .datePickerStyle(.graphical).labelsHidden()
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .onChange(of: selected) { _, value in
             if value == nil { expanded = false }
         }
