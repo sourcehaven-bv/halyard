@@ -59,6 +59,9 @@ struct InputBlock: View {
             }
             if !input.props.help.isEmpty {
                 Text(verbatim: input.props.help).font(.caption).foregroundStyle(.secondary)
+                    #if os(iOS)
+                    .padding(.top, input.type == "boolean" && !readonly ? 6 : 0)
+                    #endif
             }
             ForEach(Array(problems(autosave).enumerated()), id: \.offset) { _, p in
                 Text(verbatim: p).font(.caption).foregroundStyle(.red)
@@ -320,6 +323,9 @@ struct InputBlock: View {
                             pick(.array(list))
                         })
                     ) { Text(verbatim: c.label) }
+                    #if os(iOS)
+                    .frame(minHeight: 44)
+                    #endif
                 }
             }
         case "boolean":
