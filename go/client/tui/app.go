@@ -316,6 +316,7 @@ type model struct {
 	paneHints      []hint
 	// noColor is set when the terminal draws no colour (NO_COLOR).
 	noColor bool
+	rich    bool
 	// hasProfile is set once the terminal's colours are known.
 	hasProfile bool
 	// imagesReady is set while an imagesMsg is on its way.
@@ -838,13 +839,14 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.BackgroundColorMsg:
 		dark := msg.IsDark()
 		m.dark = &dark
-		adaptStyles(!dark, m.noColor)
+		adaptStyles(!dark, m.noColor, m.rich)
 		m.redrawAll()
 		return m, nil
 	case tea.ColorProfileMsg:
 		m.noColor = msg.Profile == colorprofile.NoTTY || msg.Profile == colorprofile.ASCII
 		m.hasProfile = true
-		adaptStyles(m.dark != nil && !*m.dark, m.noColor)
+		m.rich = msg.Profile > colorprofile.ANSI
+		adaptStyles(m.dark != nil && !*m.dark, m.noColor, m.rich)
 		m.redrawAll()
 		m.syncImages()
 		if m.r.images.setDepth(msg.Profile == colorprofile.TrueColor) {

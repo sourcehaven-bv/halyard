@@ -325,7 +325,7 @@ func locationLine(shell string, crumbs []string, tools string, width int) string
 		return tools
 	}
 	last := len(names) - 1
-	title := Styles.Label.Render(names[last])
+	title := Styles.Title.Render(names[last])
 	room := width
 	if tools != "" && width-lipgloss.Width(tools)-2 >= min(16, lipgloss.Width(title)) {
 		room -= lipgloss.Width(tools) + 2

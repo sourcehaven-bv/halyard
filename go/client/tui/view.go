@@ -15,13 +15,14 @@ import (
 // Styles are the styles the app and the generic views use. Custom
 // renderers may use them to fit in.
 var Styles = struct {
-	Title, Label, Section, Dim, Selected, Marker, Problem, Warning, Success, Key, Nav, NavActive, Box lipgloss.Style
+	Title, Label, Section, Dim, Selected, Marker, Frame, Problem, Warning, Success, Key, Nav, NavActive, Box lipgloss.Style
 }{
 	Title:     lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("12")),
 	Label:     lipgloss.NewStyle().Bold(true),
 	Section:   lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("13")),
 	Dim:       lipgloss.NewStyle().Foreground(lipgloss.Color("8")),
 	Selected:  lipgloss.NewStyle().Foreground(lipgloss.Color("14")),
+	Frame:     lipgloss.NewStyle().Foreground(lipgloss.Color("14")).Bold(true),
 	Marker:    lipgloss.NewStyle().Foreground(lipgloss.Color("14")).Bold(true),
 	Problem:   lipgloss.NewStyle().Foreground(lipgloss.Color("9")),
 	Warning:   lipgloss.NewStyle().Foreground(lipgloss.Color("11")),
@@ -36,12 +37,21 @@ var Styles = struct {
 // colours on a light background, where the bright ones are faint, and
 // faint text for Dim when the terminal draws no colour, so secondary text
 // still stands apart. The app calls it from Update, before it draws.
-func adaptStyles(light, noColor bool) {
+func adaptStyles(light, noColor, rich bool) {
 	accent, warn, success := "14", "11", "10"
 	title, section := "12", "13"
 	if light {
 		accent, warn, success, title, section = "6", "3", "2", "4", "5"
 	}
+	dim, frame := "8", accent
+	if rich && !noColor {
+		// Keep the frame quieter than the shortcuts and reading surface.
+		accent, title, section, dim, frame = "#65D5C2", "#8BBFFF", "#B6ACF9", "#93A6B9", "#45798A"
+		if light {
+			accent, title, section, dim, frame = "#086B64", "#225B99", "#725297", "#536777", "#568597"
+		}
+	}
+	Styles.Frame = Styles.Frame.Foreground(lipgloss.Color(frame))
 	Styles.Title = Styles.Title.Foreground(lipgloss.Color(title))
 	Styles.Section = Styles.Section.Foreground(lipgloss.Color(section))
 	Styles.Selected = Styles.Selected.Foreground(lipgloss.Color(accent))
@@ -50,7 +60,7 @@ func adaptStyles(light, noColor bool) {
 	Styles.NavActive = Styles.NavActive.Foreground(lipgloss.Color(accent))
 	Styles.Warning = Styles.Warning.Foreground(lipgloss.Color(warn))
 	Styles.Success = Styles.Success.Foreground(lipgloss.Color(success))
-	Styles.Dim = Styles.Dim.Faint(noColor)
+	Styles.Dim = Styles.Dim.Foreground(lipgloss.Color(dim)).Faint(noColor)
 }
 
 // maxFields is the most fields a card draws.
