@@ -33,3 +33,18 @@ func TestFramesFitTheTerminal(t *testing.T) {
 		}
 	}
 }
+
+func TestLocationLine(t *testing.T) {
+	crumbs := []string{"Tasks", "Tasks", "New task"}
+	got := locationLine("Tasks", crumbs, "n New", 36)
+	if strings.Count(got, "Tasks") != 1 || !strings.Contains(got, "New task") || !strings.HasSuffix(got, "n New") || lipgloss.Width(got) != 36 {
+		t.Fatalf("wide %q", got)
+	}
+	got = locationLine("Tasks", crumbs, "n New", 15)
+	if strings.Contains(got, "Tasks") || !strings.Contains(got, "New task") || lipgloss.Width(got) > 15 {
+		t.Fatalf("compact %q", got)
+	}
+	if got = locationLine("Library", []string{"旅行の予定"}, "", 7); lipgloss.Width(got) > 7 || !strings.Contains(got, "旅行") {
+		t.Fatalf("unicode %q", got)
+	}
+}

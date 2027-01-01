@@ -17,12 +17,12 @@ func frame(body, title string, width, height int, focused bool) string {
 	}
 	st := Styles.Dim
 	if focused {
-		st = Styles.Marker
+		st = Styles.Frame
 	}
 	inW, inH := width-2, height-2
 	label := ""
 	if title != "" && inW > 4 {
-		ts := Styles.Label
+		ts := Styles.Title
 		if !focused {
 			ts = Styles.Nav
 		}

@@ -362,3 +362,15 @@ func TestBarWorstCaseTime(t *testing.T) {
 		t.Fatalf("footer %q", f)
 	}
 }
+
+func TestShortFooterKeepsDismissal(t *testing.T) {
+	m := &model{width: 48, form: &form{fields: []*field{newField(input{Name: "a", Type: "choice"}, 48), newField(input{Name: "b", Type: "text"}, 48)}}}
+	if got := m.footer(); !strings.Contains(got, "esc cancel") || !strings.Contains(got, "ctrl+s submit") {
+		t.Fatal(got)
+	}
+	m.form = nil
+	m.menu = &menu{typeahead: true}
+	if got := m.footer(); !strings.Contains(got, "cancel") {
+		t.Fatal(got)
+	}
+}

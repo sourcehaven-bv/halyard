@@ -309,6 +309,43 @@ func (m *model) render() string {
 	return row + "\n" + m.footer()
 }
 
+// locationLine gives the active page priority over ancestors. Crumbs can
+// belong to a loading snapshot, so never edit the supplied slice.
+func locationLine(shell string, crumbs []string, tools string, width int) string {
+	var names []string
+	if shell != "" {
+		names = append(names, shell)
+	}
+	for _, name := range crumbs {
+		if name != "" && (len(names) == 0 || names[len(names)-1] != name) {
+			names = append(names, name)
+		}
+	}
+	if len(names) == 0 {
+		return tools
+	}
+	last := len(names) - 1
+	title := Styles.Title.Render(names[last])
+	room := width
+	if tools != "" && width-lipgloss.Width(tools)-2 >= min(16, lipgloss.Width(title)) {
+		room -= lipgloss.Width(tools) + 2
+	} else {
+		tools = ""
+	}
+	title = ansi.Truncate(title, max(1, room), "…")
+	for i := last - 1; i >= 0 && last-i <= 3; i-- {
+		prefix := Styles.Dim.Render(names[i] + " › ")
+		if lipgloss.Width(prefix)+lipgloss.Width(title) > room {
+			break
+		}
+		title = prefix + title
+	}
+	if tools != "" {
+		title += strings.Repeat(" ", max(2, width-lipgloss.Width(title)-lipgloss.Width(tools))) + tools
+	}
+	return title
+}
+
 // header is the title line: the screens of the stack, then the key hints
 // of the page actions that have a key (the toolbar).
 func (m *model) header(width int) string {
@@ -322,25 +359,10 @@ func (m *model) header(width int) string {
 		h = ""
 	}
 	if pv := drawn(m.top()); pv != nil {
-		crumbs := m.crumbs()
-		if len(crumbs) > 3 {
-			crumbs = append([]string{"…"}, crumbs[len(crumbs)-3:]...)
+		if leading {
+			title = ""
 		}
-		last := len(crumbs) - 1
-		parts := Styles.Dim.Render(strings.Join(crumbs[:last], " › "))
-		if last > 0 {
-			parts += Styles.Dim.Render(" › ")
-		}
-		parts += Styles.Label.Render(crumbs[last])
-		if h != "" {
-			h += Styles.Dim.Render(" › ")
-		}
-		h += parts
-		if tb := pv.tools; pv.page != nil && tb != "" && lipgloss.Width(h)+lipgloss.Width(tb)+2 <= width {
-			h += strings.Repeat(" ", width-lipgloss.Width(h)-lipgloss.Width(tb)) + tb
-		} else if tb != "" {
-			h += "  " + tb
-		}
+		h = locationLine(title, m.crumbs(), pv.tools, width)
 	}
 	h = lipgloss.NewStyle().MaxWidth(width).Render(h)
 	if pv := drawn(m.top()); pv != nil && len(pv.facts) > 0 {
@@ -593,7 +615,7 @@ func (m *model) filterLine(width int) string {
 	if len(pairs) > 0 {
 		line += Styles.Dim.Render("  ") + strings.Join(pairs, "  ")
 	} else {
-		line += Styles.Dim.Render(T("  (none)"))
+		return ""
 	}
 	return lipgloss.NewStyle().MaxWidth(width).Render(line)
 }

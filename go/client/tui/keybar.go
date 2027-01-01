@@ -318,9 +318,33 @@ func (m *model) footer() string {
 	case m.help:
 		return fit(m.width, left, []hint{{key: "j/k", label: T("scroll")}, {label: T("any other key closes")}}, nil)
 	case m.menu != nil:
-		return fit(m.width, left, m.menu.hints(), nil)
+		hints := m.menu.hints()
+		// The last menu binding always dismisses the overlay.
+		return fit(m.width, left, hints[:len(hints)-1], &hints[len(hints)-1])
 	case m.formFocused():
-		return fit(m.width, left, []hint{{label: m.form.hint()}}, nil)
+		full := m.form.hint()
+		if lipgloss.Width(full)+lipgloss.Width(left)+2 <= m.width {
+			return fit(m.width, left, []hint{{label: full}}, nil)
+		}
+		// One long hint would otherwise disappear entirely in a small pane.
+		save, exit := T("ctrl+s submit"), T("esc cancel")
+		switch {
+		case m.form.autosave():
+			save, exit = T("enter save"), T("esc undo or close")
+			if len(m.form.fields) > 0 && m.form.fields[m.form.focus].in.Type == "longtext" {
+				save = T("ctrl+s save")
+			}
+		case m.form.editorField() != nil:
+			if m.form.saving {
+				return fit(m.width, left, nil, &hint{label: T("Saving…")})
+			}
+			return fit(m.width, left, nil, &hint{label: T("ctrl+s save · esc close")})
+		}
+		hints := []hint{{label: save}}
+		if len(m.form.fields) > 1 {
+			hints = append(hints, hint{label: T("tab next")})
+		}
+		return fit(m.width, left, hints, &hint{label: exit})
 	case m.textSel != nil:
 		return fit(m.width, left, m.selectHints(), helpHint())
 	}
@@ -520,11 +544,13 @@ func (m *model) keyHints() []hint {
 	if len(pv.pageActions()) > nPage {
 		hs = append(hs, hint{key: "p", label: T("page")})
 	}
-	if pv.hasBulk() && !control.takes["space"] {
-		hs = append(hs, hint{key: T("space"), label: T("select")})
+	if r, selected := pv.selected(); selected && r.block != nil && pv.hasBulk() && !control.takes["space"] {
+		if _, ok := pv.res.SelectKey(r.block.ID); ok {
+			hs = append(hs, hint{key: T("space"), label: T("select")})
+		}
 	}
-	if pv.queryAction() != nil {
-		hs = append(hs, hint{key: "/", label: T("filter")})
+	if query := pv.queryAction(); query != nil {
+		hs = append(hs, hint{key: "/", label: barLabel(query.Label)})
 	}
 	if _, ok := shell.SearchPath(m.shell, "x"); ok {
 		hs = append(hs, hint{key: ":", label: T("search")})
@@ -580,7 +606,7 @@ func viewHints(list []KeyHint, taken map[string]bool) []hint {
 // enterRuns is the action enter runs on the selection of a list page,
 // as enterLabel names it, or nil when enter opens, edits or shows a menu.
 func (pv *pageView) enterRuns() *halyard.Action {
-	if pv.lens != nil || pv.res == nil {
+	if pv.res == nil {
 		return nil
 	}
 	r, ok := pv.selected()
