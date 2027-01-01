@@ -132,8 +132,8 @@ func (pv *pageView) soleAction(r row) *halyard.Action {
 // enterLabel says what enter does on the selection, for the footer, or ""
 // when it does nothing.
 func (pv *pageView) enterLabel() string {
-	if pv.lens != nil || pv.res == nil {
-		return T("open")
+	if pv.res == nil {
+		return ""
 	}
 	r, ok := pv.selected()
 	switch {
@@ -157,7 +157,7 @@ func (pv *pageView) enterLabel() string {
 			return Line(clip(a.Label, 40))
 		}
 	}
-	if ok {
+	if ok && (pv.lens == nil || len(pv.actionsOf(r)) > 0) {
 		return T("actions")
 	}
 	return ""

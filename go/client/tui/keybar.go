@@ -520,11 +520,13 @@ func (m *model) keyHints() []hint {
 	if len(pv.pageActions()) > nPage {
 		hs = append(hs, hint{key: "p", label: T("page")})
 	}
-	if pv.hasBulk() && !control.takes["space"] {
-		hs = append(hs, hint{key: T("space"), label: T("select")})
+	if r, selected := pv.selected(); selected && r.block != nil && pv.hasBulk() && !control.takes["space"] {
+		if _, ok := pv.res.SelectKey(r.block.ID); ok {
+			hs = append(hs, hint{key: T("space"), label: T("select")})
+		}
 	}
-	if pv.queryAction() != nil {
-		hs = append(hs, hint{key: "/", label: T("filter")})
+	if query := pv.queryAction(); query != nil {
+		hs = append(hs, hint{key: "/", label: barLabel(query.Label)})
 	}
 	if _, ok := shell.SearchPath(m.shell, "x"); ok {
 		hs = append(hs, hint{key: ":", label: T("search")})
@@ -580,7 +582,7 @@ func viewHints(list []KeyHint, taken map[string]bool) []hint {
 // enterRuns is the action enter runs on the selection of a list page,
 // as enterLabel names it, or nil when enter opens, edits or shows a menu.
 func (pv *pageView) enterRuns() *halyard.Action {
-	if pv.lens != nil || pv.res == nil {
+	if pv.res == nil {
 		return nil
 	}
 	r, ok := pv.selected()
